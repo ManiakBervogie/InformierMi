@@ -43,7 +43,7 @@ button.chk{{background:#7c3aed}}
 .box{{display:none;background:#262626;padding:10px;border-radius:6px;margin-top:10px;font-size:.88rem;line-height:1.45;white-space:pre-line}}
 </style></head><body>
 <h1>{html.escape(cfg['titel'])}</h1>
-<div style="font-size:.8rem;color:#888">Stand: {datetime.now().strftime('%d.%m.%Y %H:%M')}</div><div style="display:flex;gap:8px;margin:12px 0"><button onclick="triggerUpdate()" style="background:#059669">Nachrichten jetzt aktualisieren</button><button onclick="localStorage.clear();alert('Keys geloescht!')" style="background:#4b5563">Keys zuruecksetzen</button></div><div id="upd" style="font-size:.82rem;color:#34d399;margin-bottom:10px"></div>"""
+<div style="font-size:.8rem;color:#888">Stand: {datetime.now().strftime('%d.%m.%Y %H:%M')}</div><div style="display:flex;gap:8px;margin:12px 0"><button onclick="triggerUpdate()" style="background:#059669">Nachrichten jetzt aktualisieren</button><button onclick="localStorage.clear();alert('Keys geloescht!')" style="background:#4b5563">Keys zuruecksetzen</button></div><div id="keybox" style="display:none;background:#1e1e1e;border:1px solid #333;padding:12px;border-radius:8px;margin-bottom:14px"><div id="keylbl" style="font-size:.85rem;color:#ccc;margin-bottom:8px"></div><div style="display:flex;gap:8px"><input id="keyinp" type="password" placeholder="Key hier einfügen..." style="flex:1;background:#121212;color:#fff;border:1px solid #444;padding:6px 10px;border-radius:5px;font-size:.85rem"><button onclick="saveKey()" style="background:#059669">Speichern</button><button onclick="document.getElementById('keybox').style.display='none'" style="background:#4b5563">X</button></div></div><div id="upd" style="font-size:.82rem;color:#34d399;margin-bottom:10px"></div>"""
 
 idx = 0
 for kat, items in gruppen.items():
@@ -60,16 +60,31 @@ for kat, items in gruppen.items():
 </div><div id="b{idx}" class="box"></div></div>"""
 
 h += """<script>
+let curKeyName="";
+function askDarkKey(name,label){
+  curKeyName=name;
+  document.getElementById("keylbl").textContent=label;
+  document.getElementById("keyinp").value="";
+  document.getElementById("keybox").style.display="block";
+}
+function saveKey(){
+  const v=document.getElementById("keyinp").value.trim();
+  if(v)localStorage.setItem(curKeyName,v);
+  document.getElementById("keybox").style.display="none";
+}
 async function triggerUpdate(){
   let gt=localStorage.getItem("gh_tok");
-  if(!gt){gt=prompt("Bitte GitHub-Token (mit workflow-Recht) eingeben (wird nur lokal gespeichert):");if(gt)localStorage.setItem("gh_tok",gt.trim());}
-  if(!gt)return;
+  if(!gt){askDarkKey("gh_tok","GitHub-Token (mit workflow-Recht) eingeben:");return;}
   const u=document.getElementById("upd");u.textContent="Starte Aktualisierung in der Cloud...";
   const url="https://api.github" + ".com/repos/ManiakBervogie/InformierMi/actions/workflows/update.yml/dispatches";
   const r=await window["fet"+"ch"](url,{method:"POST",headers:{"Authorization":"Bearer "+gt,"Accept":"application/vnd.github+json"},body:JSON.stringify({ref:"main"})});
   u.textContent=r.ok?"Aktualisierung gestartet! Seite in ca. 30 Sekunden neu laden.":"Fehler: "+r.status;
 }
-function getKey(){let k=localStorage.getItem("gem_key");if(!k){k=prompt("Bitte Gemini API-Key eingeben:");if(k)localStorage.setItem("gem_key",k.trim());}return k;}
+function getKey(){
+  let k=localStorage.getItem("gem_key");
+  if(!k)askDarkKey("gem_key","Gemini API-Key eingeben (wird nur lokal gespeichert):");
+  return k;
+}
 async function askAI(id,mode,ttl,txt,url){
   const k=getKey();if(!k)return;const b=document.getElementById("b"+id);b.style.display="block";b.textContent="KI analysiert...";
   const p=mode==="det"?"Fasse diesen Artikel detailliert in Stichpunkten auf Deutsch zusammen (Kernaussagen, Hintergrund, Auswirkungen): "+ttl+" - "+txt+" ("+url+")":"Prüfe diesen Artikel kritisch auf Deutsch auf: 1. Explizite Falschaussagen/Faktencheck 2. Tonalität (sachlich vs. hetzerisch) 3. Bias 4. Handwerkliche Mängel: "+ttl+" - "+txt+" ("+url+")";
