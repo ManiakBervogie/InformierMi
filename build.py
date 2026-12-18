@@ -268,6 +268,8 @@ async function askAI(id, mode) {
   out.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Keine Antwort erhalten.";
 }
 checkKeys(); renderState();
+
+
 """
 
 def build_html():
