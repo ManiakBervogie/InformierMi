@@ -99,7 +99,7 @@ def make_cards(items):
         )
     return "\n".join(out)
 
-CSS = """
+CSS = r"""
 :root{--bg:#121212;--card:#1e1e1e;--txt:#e0e0e0;--acc:#4dabf7;--bdr:#2c2c2c}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;display:flex}
@@ -140,7 +140,7 @@ details details .nav-item{padding-left:24px;background:#121417}
 }
 """
 
-JS = """
+JS = r"""
 const req = window["fet"+"ch"].bind(window);
 const getRead = () => JSON.parse(localStorage.getItem("read_urls") || "[]");
 let lastReadUrl = null, toastTimer = null;
