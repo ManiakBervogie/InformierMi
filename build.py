@@ -2,66 +2,65 @@ import json, os, re, time, html
 import feedparser
 from deep_translator import GoogleTranslator
 
-ARCHIV_FILE = "archiv.json"
-KONFIG_FILE = "konfiguration.json"
-MAX_AGE = 36 * 3600
+ARCHIV_FILE, KONFIG_FILE, MAX_AGE = "archiv.json", "konfiguration.json", 36 * 3600
+
+THEMEN = {
+    "Film, Musik & Kultur": ["film", "kino", "netflix", "disney", "streaming", "musik", "filmmusik", "soundtrack", "konzert", "album", "theater", "buch", "literatur", "kunst", "museum", "festival", "ausstellung", "regisseur", "schauspieler", "oper"],
+    "Sport": ["sport", "fußball", "ski", "tennis", "formel 1", "eishockey", "black wings", "olympia", "liga", "wm", "em", "trainer", "tor", "meisterschaft", "bundesliga", "champions league", "marathon", "grand prix"],
+    "Weltpolitik": ["usa", "trump", "biden", "china", "russland", "ukraine", "israel", "gaza", "iran", "nahost", "nato", "uno", "eu", "brüssel", "diplomatie", "außenminister", "sanktionen", "gipfel", "krieg", "waffenstillstand", "jordanien", "syrien", "indien", "afrika", "südamerika"],
+    "Innenpolitik": ["bundestag", "bundesrat", "nationalrat", "regierung", "parlament", "wahl", "minister", "kanzler", "gesetz", "partei", "koalition", "övp", "spö", "fpö", "cdu", "csu", "spd", "grüne", "neos", "karner", "babler", "kickl", "merz", "scholz"],
+    "Wirtschaft & Finanzen": ["wirtschaft", "börse", "inflation", "ezb", "zinsen", "aktie", "bank", "unternehmen", "industrie", "handel", "budget", "steuer", "markt", "milliarden", "investition", "arbeitsmarkt", "konjunktur", "energie", "ölpreis"],
+    "Wissenschaft & Tech": ["ki", "künstliche intelligenz", "wissenschaft", "studie", "forschung", "klima", "weltraum", "nasa", "software", "tech", "cyber", "medizin", "diabetes", "gesundheit", "impfung", "universität", "quanten", "roboter"],
+    "Chronik & Gesellschaft": ["polizei", "prozess", "gericht", "strafmaß", "unfall", "feuerwehr", "haft", "wetter", "sturm", "tote", "verletzt", "urteil", "anklage", "hochwasser", "erdbeben", "schule", "bildung"]
+}
 
 def clean_html(raw):
     if not raw: return ""
-    t = re.sub(r"<[^>]+>", " ", str(raw))
-    return re.sub(r"\s+", " ", html.unescape(t)).strip()
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", str(raw)))).strip()
 
 def uebersetze(text, lang):
-    if not text or not lang or lang.lower().startswith("de"):
-        return text
-    try:
-        tr = GoogleTranslator(source="auto", target="de")
-        return tr.translate(text[:4500])
+    if not text or not lang or lang.lower().startswith("de"): return text
+    try: return GoogleTranslator(source="auto", target="de").translate(text[:4500])
     except Exception as e:
         print("Translate-Fallback:", e)
         return text
 
-def extract_ressort(entry, lang):
-    raw = ""
-    if getattr(entry, "tags", None):
-        raw = entry.tags[0].get("term", "")
-    else:
-        raw = getattr(entry, "category", "")
-    raw = clean_html(raw)
-    return uebersetze(raw, lang) if raw and len(raw) <= 35 else ""
+def classify_context(title, summary):
+    t_low, s_low = title.lower(), summary.lower()
+    best_cat, best_score = "Panorama", 0
+    for cat, kws in THEMEN.items():
+        score = sum(3 for w in kws if re.search(r"\b" + re.escape(w), t_low))
+        score += sum(1 for w in kws if re.search(r"\b" + re.escape(w), s_low))
+        if score > best_score:
+            best_cat, best_score = cat, score
+    return best_cat
 
 def load_data():
-    with open(KONFIG_FILE, "r", encoding="utf-8") as f:
-        cfg = json.load(f)
-    archiv = {}
-    if os.path.exists(ARCHIV_FILE):
-        with open(ARCHIV_FILE, "r", encoding="utf-8") as f:
-            archiv = json.load(f)
+    with open(KONFIG_FILE, "r", encoding="utf-8") as f: cfg = json.load(f)
+    archiv = json.load(open(ARCHIV_FILE, "r", encoding="utf-8")) if os.path.exists(ARCHIV_FILE) else {}
     now = time.time()
-    archiv = {k: v for k, v in archiv.items()
-              if now - v.get("ts", 0) < MAX_AGE}
+    archiv = {k: v for k, v in archiv.items() if now - v.get("ts", 0) < MAX_AGE}
     for q in cfg.get("quellen", []):
         lang = q.get("sprache", "de")
-        reg = q.get("region", q.get("kategorie", "Welt"))
-        limit = cfg.get("artikel_pro_quelle", 3)
-        for e in feedparser.parse(q["url"]).entries[:limit]:
+        reg = q.get("region", q.get("kategorie", q.get("gruppe", "Welt")))
+        for e in feedparser.parse(q["url"]).entries[:cfg.get("artikel_pro_quelle", 3)]:
             link = e.get("link", "").strip()
             if not link: continue
             if link not in archiv:
+                t_de = uebersetze(clean_html(e.get("title", "")), lang)
+                s_de = uebersetze(clean_html(e.get("summary", e.get("description", ""))), lang)
                 archiv[link] = {
-                    "title": uebersetze(clean_html(e.get("title", "")), lang),
-                    "summary": uebersetze(clean_html(e.get("summary", "")), lang),
-                    "quelle": q.get("name", "Quelle"),
-                    "region": reg,
-                    "ressort": extract_ressort(e, lang),
+                    "title": t_de, "summary": s_de, "quelle": q.get("name", "Quelle"),
+                    "region": reg, "ressort": classify_context(t_de, s_de),
                     "lang": lang, "ts": now, "translated": True
                 }
             elif not archiv[link].get("translated") and not lang.startswith("de"):
                 archiv[link]["title"] = uebersetze(archiv[link]["title"], lang)
                 archiv[link]["summary"] = uebersetze(archiv[link]["summary"], lang)
                 archiv[link]["translated"] = True
-    with open(ARCHIV_FILE, "w", encoding="utf-8") as f:
-        json.dump(archiv, f, ensure_ascii=False, indent=2)
+    for v in archiv.values():
+        v["ressort"] = classify_context(v.get("title", ""), v.get("summary", ""))
+    with open(ARCHIV_FILE, "w", encoding="utf-8") as f: json.dump(archiv, f, ensure_ascii=False, indent=2)
     return cfg, archiv
 
 def svg(d, s=15):
@@ -84,7 +83,7 @@ def make_cards(items):
         aid = f"art-{i}"
         reg = html.escape(a.get("region", "Welt"))
         res = html.escape(a.get("ressort", "Panorama"))
-        badge = f'<span class="badge reg-b">{reg}</span><span class="badge">{res}</span>'
+        badge = f'<span class="badge">{res}</span><span class="badge reg-b">{reg}</span>'
         out.append(
             f'<article class="card" id="{aid}" data-url="{html.escape(url)}" '
             f'data-reg="{html.escape(a.get("region","Welt"))}" data-res="{html.escape(a.get("ressort") or "Panorama")}" '
@@ -206,7 +205,7 @@ function renderState() {
   let lastSec = "";
   document.querySelectorAll(".card").forEach(c => {
     if (read.has(c.dataset.url)) { c.style.display = "none"; return; }
-    const secKey = `${c.dataset.reg} · ${c.dataset.res}`;
+    const secKey = `${c.dataset.res}`;
     if (secKey !== lastSec) {
       const h = document.createElement("div");
       h.className = "sec-head";
@@ -214,7 +213,7 @@ function renderState() {
       c.parentNode.insertBefore(h, c);
       lastSec = secKey;
     }
-    const secKey = `${c.dataset.reg} · ${c.dataset.res}`;
+    const secKey = `${c.dataset.res}`;
     if (secKey !== lastSec) {
       const h = document.createElement("div");
       h.className = "sec-head";
@@ -306,7 +305,7 @@ def build_html():
         f'<meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>{titel}</title><style>{CSS}</style></head><body>'
         f'<div id="backdrop" onclick="toggleNav(false)"></div>'
-        f'<aside id="sidebar"><div class="sb-head"><h3>Regionen</h3>'
+        f'<aside id="sidebar"><div class="sb-head"><h3>Themen & Sparten</h3>'
         f'<button id="close-sb" onclick="toggleNav(false)">✕</button></div>'
         f'<div id="nav-tree"></div></aside><main><div class="topbar">'
         f'<button id="menu-btn" onclick="toggleNav(true)">{ICONS["menu"]}</button>'
