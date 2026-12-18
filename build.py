@@ -86,7 +86,7 @@ def make_cards(items):
         badge = f'<span class="badge">{res}</span>' if res else ""
         out.append(
             f'<article class="card" id="{aid}" data-url="{html.escape(url)}" '
-            f'data-reg="{html.escape(a.get("region","Welt"))}" '
+            f'data-reg="{html.escape(a.get("region","Welt"))}" data-res="{html.escape(a.get("ressort") or "Allgemein")}" '
             f'data-title="{html.escape(a["title"])}">'
             f'<div class="meta"><strong>{html.escape(a["quelle"])}</strong>{badge}</div>'
             f'<h2>{html.escape(a["title"])}</h2><p>{html.escape(a["summary"])}</p>'
@@ -129,6 +129,9 @@ details summary::-webkit-details-marker{display:none}
 #toast.show{transform:translateX(-50%) translateY(0)}
 #toast button{background:var(--acc);color:#111;border:none;font-weight:600;padding:5px 10px;border-radius:6px}
 .nav-item:hover,.nav-item:active{background:#242a30;color:#fff}
+details details{background:#15181c;border:none;border-top:1px solid #252525;border-radius:0;margin:0}
+details details summary{padding:9px 12px 9px 18px;font-size:.86rem;font-weight:500;color:var(--acc)}
+details details .nav-item{padding-left:24px;background:#121417}
 #menu-btn{display:none}
 @media(max-width:820px){
   #sidebar{position:fixed;left:0;top:0;width:84vw;max-width:320px;transform:translateX(-105%);box-shadow:8px 0 24px rgba(0,0,0,.7)}
@@ -148,63 +151,41 @@ function renderState() {
   const read = new Set(getRead()), groups = {};
   document.querySelectorAll(".card").forEach(c => {
     if (read.has(c.dataset.url)) { c.style.display = "none"; return; }
-    c.style.display = "block"; c.style.transform = ""; c.style.opacity = "1"; if (!c.dataset.sw) { attachSwipe(c, c.id, 120); c.dataset.sw = "1"; }
-    const r = c.dataset.reg;
-    (groups[r] = groups[r] || []).push({ id: c.id, title: c.dataset.title });
+    c.style.display = "block"; c.style.transform = ""; c.style.opacity = "1";
+    if (!c.dataset.sw) { attachSwipe(c, c.id, 120); c.dataset.sw = "1"; }
+    const r = c.dataset.reg, s = c.dataset.res || "Allgemein";
+    groups[r] = groups[r] || {};
+    (groups[r][s] = groups[r][s] || []).push({ id: c.id, title: c.dataset.title });
   });
   const tree = document.getElementById("nav-tree"); tree.innerHTML = "";
-  Object.entries(groups).forEach(([reg, list]) => {
+  Object.entries(groups).forEach(([reg, subMap]) => {
+    const total = Object.values(subMap).reduce((n, l) => n + l.length, 0);
     const det = document.createElement("details");
-    det.innerHTML = `<summary><span>${reg}</span><span class="reg-cnt">${list.length}</span></summary>`;
-    list.forEach(item => {
-      const a = document.createElement("div");
-      a.className = "nav-item"; a.textContent = item.title;
-      a.onclick = () => {
-        document.getElementById(item.id).scrollIntoView({ behavior: "smooth" });
-        toggleNav(false);
-      };
-      attachSwipe(a, item.id);
-      det.appendChild(a);
+    det.innerHTML = `<summary><span>${reg}</span><span class="reg-cnt">${total}</span></summary>`;
+    Object.entries(subMap).forEach(([res, list]) => {
+      const sub = document.createElement("details");
+      sub.innerHTML = `<summary><span>${res}</span><span class="reg-cnt">${list.length}</span></summary>`;
+      list.forEach(item => {
+        const a = document.createElement("div");
+        a.className = "nav-item"; a.textContent = item.title;
+        a.onclick = () => {
+          document.getElementById(item.id).scrollIntoView({ behavior: "smooth" });
+          toggleNav(false);
+        };
+        attachSwipe(a, item.id);
+        sub.appendChild(a);
+      });
+      sub.addEventListener("toggle", () => {
+        if (sub.open) det.querySelectorAll("details").forEach(d => { if (d !== sub) d.open = false; });
+      });
+      det.appendChild(sub);
     });
     det.addEventListener("toggle", () => {
-      if (det.open) tree.querySelectorAll("details").forEach(d => { if (d !== det) d.open = false; });
+      if (det.open) tree.querySelectorAll(":scope > details").forEach(d => { if (d !== det) d.open = false; });
     });
     tree.appendChild(det);
   });
 }
-
-let lastReadUrl = null, toastTimer = null;
-function showToast() {
-  const t = document.getElementById("toast");
-  t.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("show"), 5000);
-}
-function undoRead() {
-  if (!lastReadUrl) return;
-  const r = getRead().filter(u => u !== lastReadUrl);
-  localStorage.setItem("read_urls", JSON.stringify(r));
-  lastReadUrl = null;
-  document.getElementById("toast").classList.remove("show");
-  renderState();
-}
-function attachSwipe(el, id, minSwipe=90) {
-  let startX = 0, dx = 0;
-  el.addEventListener("touchstart", e => { startX = e.touches[0].clientX; el.style.transition = "none"; }, {passive: true});
-  el.addEventListener("touchmove", e => {
-    dx = e.touches[0].clientX - startX;
-    if (Math.abs(dx) > 10) { el.style.transform = `translateX(${dx}px)`; el.style.opacity = Math.max(0.2, 1 - Math.abs(dx) / 180); }
-  }, {passive: true});
-  el.addEventListener("touchend", () => {
-    el.style.transition = "transform .2s ease, opacity .2s ease";
-    if (Math.abs(dx) > minSwipe) {
-      el.style.transform = `translateX(${dx > 0 ? 300 : -300}px)`; el.style.opacity = "0";
-      setTimeout(() => markRead(id), 180);
-    } else { el.style.transform = "translateX(0)"; el.style.opacity = "1"; }
-    dx = 0;
-  });
-}
-
 function markRead(id) {
   const u = document.getElementById(id).dataset.url, r = getRead();
   if (!r.includes(u)) r.push(u);
