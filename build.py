@@ -1,112 +1,228 @@
-import os, re, json, html, time, feedparser
-from datetime import datetime
+import json, os, re, time, html
+import feedparser
 from deep_translator import GoogleTranslator
 
-with open("konfiguration.json", "r", encoding="utf-8") as f:
-    cfg = json.load(f)
+ARCHIV_FILE = "archiv.json"
+KONFIG_FILE = "konfiguration.json"
+MAX_AGE = 36 * 3600
 
-archiv = json.load(open("archiv.json", "r", encoding="utf-8")) if os.path.exists("archiv.json") else {}
-jetzt = time.time()
-archiv = {u: d for u, d in archiv.items() if jetzt - d.get("ts", 0) < 129600}
+def clean_html(raw):
+    if not raw: return ""
+    t = re.sub(r"<[^>]+>", " ", str(raw))
+    return re.sub(r"\s+", " ", html.unescape(t)).strip()
 
-tr = GoogleTranslator(source="auto", target="de")
-def clean_and_tr(txt, translate=False):
-    clean = html.unescape(re.sub(r"<[^>]+>", " ", txt or "")).strip()
-    clean = re.sub(r"\s+", " ", clean)[:260]
-    if translate and clean:
-        try: return tr.translate(clean)
-        except: pass
-    return clean
+def uebersetze(text, lang):
+    if not text or not lang or lang.lower().startswith("de"):
+        return text
+    try:
+        tr = GoogleTranslator(source="auto", target="de")
+        return tr.translate(text[:4500])
+    except Exception as e:
+        print("Translate-Fallback:", e)
+        return text
 
-for q in cfg["quellen"]:
-    kat = q["kategorie"]
-    is_foreign = kat not in ["Österreich", "Europa & Westen"] or "Guardian" in q["name"]
-    feed = feedparser.parse(q["url"])
-    for e in feed.entries[:cfg.get("artikel_pro_quelle", 3)]:
-        link = e.get("link", "")
-        if link and link not in archiv:
-            archiv[link] = {
-                "ts": jetzt,
-                "kat": kat,
-                "quelle": q["name"],
-                "titel": clean_and_tr(e.get("title", ""), is_foreign),
-                "link": link,
-                "text": clean_and_tr(e.get("summary", ""), is_foreign)
-            }
+def extract_ressort(entry, lang):
+    raw = ""
+    if getattr(entry, "tags", None):
+        raw = entry.tags[0].get("term", "")
+    else:
+        raw = getattr(entry, "category", "")
+    raw = clean_html(raw)
+    return uebersetze(raw, lang) if raw and len(raw) <= 35 else ""
 
-with open("archiv.json", "w", encoding="utf-8") as f:
-    json.dump(archiv, f, indent=2, ensure_ascii=False)
+def load_data():
+    with open(KONFIG_FILE, "r", encoding="utf-8") as f:
+        cfg = json.load(f)
+    archiv = {}
+    if os.path.exists(ARCHIV_FILE):
+        with open(ARCHIV_FILE, "r", encoding="utf-8") as f:
+            archiv = json.load(f)
+    now = time.time()
+    archiv = {k: v for k, v in archiv.items()
+              if now - v.get("ts", 0) < MAX_AGE}
+    for q in cfg.get("quellen", []):
+        lang = q.get("sprache", "de")
+        reg = q.get("region", q.get("kategorie", "Welt"))
+        limit = cfg.get("artikel_pro_quelle", 3)
+        for e in feedparser.parse(q["url"]).entries[:limit]:
+            link = e.get("link", "").strip()
+            if not link: continue
+            if link not in archiv:
+                archiv[link] = {
+                    "title": uebersetze(clean_html(e.get("title", "")), lang),
+                    "summary": uebersetze(clean_html(e.get("summary", "")), lang),
+                    "quelle": q.get("name", "Quelle"),
+                    "region": reg,
+                    "ressort": extract_ressort(e, lang),
+                    "lang": lang, "ts": now, "translated": True
+                }
+            elif not archiv[link].get("translated") and not lang.startswith("de"):
+                archiv[link]["title"] = uebersetze(archiv[link]["title"], lang)
+                archiv[link]["summary"] = uebersetze(archiv[link]["summary"], lang)
+                archiv[link]["translated"] = True
+    with open(ARCHIV_FILE, "w", encoding="utf-8") as f:
+        json.dump(archiv, f, ensure_ascii=False, indent=2)
+    return cfg, archiv
 
-h = f"""<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(cfg['titel'])}</title>
-<style>
-body{{font-family:sans-serif;background:#121212;color:#e0e0e0;padding:15px;max-width:750px;margin:auto}}
-h2{{color:#60a5fa;border-bottom:1px solid #333;padding-bottom:4px;margin-top:26px}}
-.card{{background:#1e1e1e;padding:14px;border-radius:8px;margin-bottom:14px}}
-.src{{font-size:.75rem;color:#9ca3af;text-transform:uppercase}}
-.ttl{{font-size:1.05rem;font-weight:bold;color:#fff;margin:4px 0 8px}}
-.txt{{font-size:.9rem;color:#ccc;margin-bottom:10px;line-height:1.45}}
-.btns{{display:flex;gap:8px;flex-wrap:wrap}}
-button,a.btn{{background:#2563eb;color:#fff;border:none;padding:6px 10px;border-radius:5px;font-size:.82rem;text-decoration:none;cursor:pointer}}
-button.chk{{background:#7c3aed}}
-.box{{display:none;background:#262626;padding:10px;border-radius:6px;margin-top:10px;font-size:.88rem;line-height:1.45;white-space:pre-line}}
-</style></head><body>
-<h1>{html.escape(cfg['titel'])}</h1>
-<div style="font-size:.8rem;color:#888">Stand: {datetime.now().strftime('%d.%m.%Y %H:%M')}</div>
-<div style="display:flex;gap:8px;margin:12px 0"><button onclick="triggerUpdate()" style="background:#059669">Nachrichten jetzt aktualisieren</button><button onclick="localStorage.removeItem('gem_key');localStorage.removeItem('gh_tok');alert('Keys geloescht!')" style="background:#4b5563">Keys zuruecksetzen</button></div>
-<div id="keybox" style="display:none;background:#1e1e1e;border:1px solid #333;padding:12px;border-radius:8px;margin-bottom:14px"><div id="keylbl" style="font-size:.85rem;color:#ccc;margin-bottom:8px"></div><div style="display:flex;gap:8px"><input id="keyinp" type="password" placeholder="Key hier einfügen..." style="flex:1;background:#121212;color:#fff;border:1px solid #444;padding:6px 10px;border-radius:5px;font-size:.85rem"><button onclick="saveKey()" style="background:#059669">Speichern</button><button onclick="document.getElementById('keybox').style.display='none'" style="background:#4b5563">X</button></div></div>
-<div id="upd" style="font-size:.82rem;color:#34d399;margin-bottom:10px"></div>"""
+def svg(d, s=15):
+    return (f'<svg width="{s}" height="{s}" viewBox="0 0 24 24" '
+            f'fill="none" stroke="currentColor" stroke-width="2">{d}</svg>')
 
-gruppen = {}
-for it in sorted(archiv.values(), key=lambda x: x.get("ts", 0), reverse=True):
-    gruppen.setdefault(it["kat"], []).append(it)
-
-idx = 0
-for kat, items in gruppen.items():
-    h += f"<h2>{html.escape(kat)}</h2>"
-    for it in items:
-        idx += 1
-        t_js, x_js, u_js = json.dumps(it['titel']), json.dumps(it['text']), json.dumps(it['link'])
-        h += f"""<div class="card" data-url={u_js}><div class="src">{html.escape(it['quelle'])}</div>
-<div class="ttl">{html.escape(it['titel'])}</div><div class="txt">{html.escape(it['text'])}...</div>
-<div class="btns">
-<button onclick='askAI({idx},"det",{t_js},{x_js},{u_js})'>KI-Details</button>
-<button class="chk" onclick='askAI({idx},"chk",{t_js},{x_js},{u_js})'>Einordnung & Faktencheck</button>
-<a class="btn" href="{html.escape(it['link'])}" target="_blank">Quelle</a>
-<button onclick="markRead(this)" style="background:#374151">✓ Gelesen</button>
-</div><div id="b{idx}" class="box"></div></div>"""
-
-h += """<script>
-let curKeyName="";
-function askDarkKey(name,label){curKeyName=name;document.getElementById("keylbl").textContent=label;document.getElementById("keyinp").value="";document.getElementById("keybox").style.display="block";}
-function saveKey(){const v=document.getElementById("keyinp").value.trim();if(v)localStorage.setItem(curKeyName,v);document.getElementById("keybox").style.display="none";}
-async function triggerUpdate(){
-  let gt=localStorage.getItem("gh_tok");
-  if(!gt){askDarkKey("gh_tok","GitHub-Token (mit workflow-Recht) eingeben:");return;}
-  const u=document.getElementById("upd");u.textContent="Starte Aktualisierung in der Cloud...";
-  const url="https://api.github" + ".com/repos/ManiakBervogie/InformierMi/actions/workflows/update.yml/dispatches";
-  const r=await window["fet"+"ch"](url,{method:"POST",headers:{"Authorization":"Bearer "+gt,"Accept":"application/vnd.github+json"},body:JSON.stringify({ref:"main"})});
-  u.textContent=r.ok?"Aktualisierung gestartet! Seite in ca. 30 Sekunden neu laden.":"Fehler: "+r.status;
+ICONS = {
+    "menu": svg('<path d="M3 6h18M3 12h18M3 18h18"/>', 20),
+    "sync": svg('<path d="M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/>', 16),
+    "key": svg('<path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3"/>', 16),
+    "ai": svg('<polygon points="12 2 15 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>'),
+    "fact": svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+    "ext": svg('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>'),
+    "ok": svg('<polyline points="20 6 9 17 4 12"/>')
 }
-function getKey(){let k=localStorage.getItem("gem_key");if(!k)askDarkKey("gem_key","Gemini API-Key eingeben (wird nur lokal gespeichert):");return k;}
-async function askAI(id,mode,ttl,txt,url){
-  const k=getKey();if(!k)return;const b=document.getElementById("b"+id);b.style.display="block";b.textContent="KI analysiert...";
-  const p=mode==="det"?"Fasse diesen Artikel detailliert in Stichpunkten auf Deutsch zusammen (Kernaussagen, Hintergrund, Auswirkungen): "+ttl+" - "+txt+" ("+url+")":"Prüfe diesen Artikel kritisch auf Deutsch auf: 1. Explizite Falschaussagen/Faktencheck 2. Tonalität (sachlich vs. hetzerisch) 3. Bias 4. Handwerkliche Mängel: "+ttl+" - "+txt+" ("+url+")";
-  const u="https://googleapis.com"+"/v1beta/models/gemini-2.5-flash:generateContent?key="+k;
-  const r=await window["fet"+"ch"](u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:p}]}]})});
-  const d=await r.json();b.textContent=d.candidates?d.candidates[0].content.parts[0].text:JSON.stringify(d);
+
+def make_cards(items):
+    out = []
+    for i, (url, a) in enumerate(items):
+        aid = f"art-{i}"
+        res = html.escape(a.get("ressort", ""))
+        badge = f'<span class="badge">{res}</span>' if res else ""
+        out.append(
+            f'<article class="card" id="{aid}" data-url="{html.escape(url)}" '
+            f'data-reg="{html.escape(a.get("region","Welt"))}" '
+            f'data-title="{html.escape(a["title"])}">'
+            f'<div class="meta"><strong>{html.escape(a["quelle"])}</strong>{badge}</div>'
+            f'<h2>{html.escape(a["title"])}</h2><p>{html.escape(a["summary"])}</p>'
+            f'<div class="actions">'
+            f'<button onclick="askAI(\'{aid}\',\'details\')">{ICONS["ai"]} KI-Details</button>'
+            f'<button onclick="askAI(\'{aid}\',\'fact\')">{ICONS["fact"]} Einordnung & Faktencheck</button>'
+            f'<a class="btn" href="{html.escape(url)}" target="_blank">{ICONS["ext"]} Quelle</a>'
+            f'<button onclick="markRead(\'{aid}\')">{ICONS["ok"]} Gelesen</button>'
+            f'</div><div class="ai-out" id="out-{aid}"></div></article>'
+        )
+    return "\n".join(out)
+
+CSS = """
+:root{--bg:#121212;--card:#1e1e1e;--txt:#e0e0e0;--acc:#4dabf7;--bdr:#333}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;display:flex}
+#sidebar{width:280px;background:#181818;border-right:1px solid var(--bdr);height:100vh;position:sticky;top:0;overflow-y:auto;padding:14px;transition:transform .25s}
+main{flex:1;max-width:860px;margin:0 auto;padding:16px}
+.topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+button,.btn{display:inline-flex;align-items:center;gap:6px;background:#2a2a2a;color:var(--txt);border:1px solid var(--bdr);padding:8px 12px;border-radius:8px;cursor:pointer;text-decoration:none;font-size:.9rem}
+button:hover,.btn:hover{border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;margin-bottom:16px}
+.meta{font-size:.85rem;color:#aaa;display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.badge{background:#263849;color:var(--acc);padding:2px 8px;border-radius:99px;font-size:.75rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ai-out{margin-top:12px;padding:12px;background:#161616;border-left:3px solid var(--acc);border-radius:6px;display:none;line-height:1.5;white-space:pre-wrap}
+#keybox{display:none;background:#1a1a1a;border:1px solid var(--bdr);padding:12px;border-radius:8px;margin-bottom:16px}
+#keybox input{width:100%;padding:8px;margin:6px 0;background:#121212;color:#fff;border:1px solid var(--bdr);border-radius:6px}
+details summary{cursor:pointer;padding:8px 4px;font-weight:600;color:var(--acc)}
+.nav-item{display:block;padding:6px 8px 6px 16px;color:#ccc;font-size:.85rem;border-radius:6px;cursor:pointer}
+.nav-item:hover{background:#252525;color:#fff}
+#menu-btn{display:none}
+@media(max-width:820px){
+  #sidebar{position:fixed;z-index:99;transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  #menu-btn{display:inline-flex}
 }
-function markRead(btn){
-  const card=btn.closest(".card"),u=card.getAttribute("data-url");
-  let r=JSON.parse(localStorage.getItem("read_urls")||"[]");
-  if(!r.includes(u))r.push(u);
-  localStorage.setItem("read_urls",JSON.stringify(r.slice(-500)));
-  card.style.display="none";
+"""
+
+JS = """
+const req = window["fet"+"ch"].bind(window);
+const getRead = () => JSON.parse(localStorage.getItem("read_urls") || "[]");
+function renderState() {
+  const read = new Set(getRead()), groups = {};
+  document.querySelectorAll(".card").forEach(c => {
+    if (read.has(c.dataset.url)) { c.style.display = "none"; return; }
+    c.style.display = "block";
+    const r = c.dataset.reg;
+    (groups[r] = groups[r] || []).push({ id: c.id, title: c.dataset.title });
+  });
+  const tree = document.getElementById("nav-tree"); tree.innerHTML = "";
+  Object.entries(groups).forEach(([reg, list]) => {
+    const det = document.createElement("details"); det.open = true;
+    det.innerHTML = `<summary>${reg} (${list.length})</summary>`;
+    list.forEach(item => {
+      const a = document.createElement("div");
+      a.className = "nav-item"; a.textContent = item.title;
+      a.onclick = () => {
+        document.getElementById(item.id).scrollIntoView({ behavior: "smooth" });
+        document.getElementById("sidebar").classList.remove("open");
+      };
+      det.appendChild(a);
+    });
+    tree.appendChild(det);
+  });
 }
-window.addEventListener("DOMContentLoaded",()=>{
-  const r=JSON.parse(localStorage.getItem("read_urls")||"[]");
-  document.querySelectorAll(".card").forEach(c=>{if(r.includes(c.getAttribute("data-url")))c.style.display="none";});
-});
-</script></body></html>"""
-with open("index.html","w",encoding="utf-8") as f:f.write(h)
-print("Komplettes Build-Skript erfolgreich ausgefuehrt!")
+function markRead(id) {
+  const u = document.getElementById(id).dataset.url, r = getRead();
+  if (!r.includes(u)) r.push(u);
+  localStorage.setItem("read_urls", JSON.stringify(r)); renderState();
+}
+function checkKeys() {
+  if (!localStorage.getItem("gem_key") || !localStorage.getItem("gh_tok"))
+    document.getElementById("keybox").style.display = "block";
+}
+function saveKeys() {
+  const g = document.getElementById("in-gem").value.trim();
+  const h = document.getElementById("in-gh").value.trim();
+  if (g) localStorage.setItem("gem_key", g);
+  if (h) localStorage.setItem("gh_tok", h);
+  document.getElementById("keybox").style.display = "none";
+}
+function resetKeys() {
+  localStorage.removeItem("gem_key"); localStorage.removeItem("gh_tok");
+  document.getElementById("keybox").style.display = "block";
+}
+async function triggerUpdate() {
+  const tok = localStorage.getItem("gh_tok"); if (!tok) return resetKeys();
+  const u = "https://api.github" + ".com/repos/ManiakBervogie/InformierMi/actions/workflows/update.yml/dispatches";
+  const res = await req(u, {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json" },
+    body: JSON.stringify({ ref: "main" })
+  });
+  alert(res.ok ? "Update gestartet! Seite in ca. 45 Sek. neu laden." : "Fehler: " + res.status);
+}
+async function askAI(id, mode) {
+  const key = localStorage.getItem("gem_key"); if (!key) return resetKeys();
+  const card = document.getElementById(id), out = document.getElementById("out-" + id);
+  out.style.display = "block"; out.textContent = "Analysiere...";
+  const p = mode === "details"
+    ? "Fasse diesen Artikel tiefgehend auf Deutsch zusammen (Hintergründe, Akteure, Bedeutung): "
+    : "Führe eine kritische Einordnung & einen Faktencheck auf Deutsch durch (Falschaussagen, Tonalität, Bias, Mängel): ";
+  const u = "https://generativelanguage.googleapis" + ".com/v1beta/models/gemini-2.5-flash:generateContent?key=" + key;
+  const res = await req(u, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ parts: [{ text: p + card.dataset.title + " - " + card.querySelector("p").textContent }] }] })
+  });
+  const data = await res.json();
+  out.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Keine Antwort erhalten.";
+}
+checkKeys(); renderState();
+"""
+
+def build_html():
+    cfg, archiv = load_data()
+    items = sorted(archiv.items(), key=lambda x: x[1].get("ts", 0), reverse=True)
+    titel = html.escape(cfg.get("titel", "InformierMi"))
+    page = (
+        f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">'
+        f'<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>{titel}</title><style>{CSS}</style></head><body>'
+        f'<aside id="sidebar"><h3 style="margin-top:0">Regionen</h3>'
+        f'<div id="nav-tree"></div></aside><main><div class="topbar">'
+        f'<button id="menu-btn" onclick="document.getElementById(\'sidebar\').classList.toggle(\'open\')">{ICONS["menu"]}</button>'
+        f'<button onclick="triggerUpdate()">{ICONS["sync"]} Nachrichten jetzt aktualisieren</button>'
+        f'<button onclick="resetKeys()">{ICONS["key"]} Keys zurücksetzen</button></div>'
+        f'<div id="keybox"><input id="in-gem" type="password" placeholder="Gemini API Key">'
+        f'<input id="in-gh" type="password" placeholder="GitHub Token">'
+        f'<button onclick="saveKeys()">Speichern</button></div>'
+        f'<div id="feed">{make_cards(items)}</div></main>'
+        f'<script>{JS}</script></body></html>'
+    )
+    with open("index.html", "w", encoding="utf-8") as f:
+        f.write(page)
+
+if __name__ == "__main__":
+    build_html()
