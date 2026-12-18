@@ -82,8 +82,9 @@ def make_cards(items):
     out = []
     for i, (url, a) in enumerate(items):
         aid = f"art-{i}"
-        res = html.escape(a.get("ressort", ""))
-        badge = f'<span class="badge">{res}</span>' if res else ""
+        reg = html.escape(a.get("region", "Welt"))
+        res = html.escape(a.get("ressort", "Panorama"))
+        badge = f'<span class="badge reg-b">{reg}</span><span class="badge">{res}</span>'
         out.append(
             f'<article class="card" id="{aid}" data-url="{html.escape(url)}" '
             f'data-reg="{html.escape(a.get("region","Welt"))}" data-res="{html.escape(a.get("ressort") or "Allgemein")}" '
@@ -115,6 +116,8 @@ button,.btn{display:inline-flex;align-items:center;gap:6px;background:#252525;co
 button:hover,.btn:hover{border-color:var(--acc)}
 .card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;margin-bottom:16px;touch-action:pan-y;transition:transform .2s ease,opacity .2s ease}
 .meta{font-size:.85rem;color:#aaa;display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.badge.reg-b{background:#2d2638;color:#c084fc}
+.sec-head{position:sticky;top:0;z-index:10;background:rgba(18,18,18,.92);backdrop-filter:blur(6px);padding:10px 4px;margin:20px 0 12px;border-bottom:1px solid var(--bdr);font-size:.95rem;font-weight:700;color:var(--acc)}
 .badge{background:#263849;color:var(--acc);padding:2px 8px;border-radius:99px;font-size:.75rem}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .ai-out{margin-top:12px;padding:12px;background:#161616;border-left:3px solid var(--acc);border-radius:6px;display:none;line-height:1.5;white-space:pre-wrap}
@@ -195,8 +198,18 @@ function attachSwipe(el, id, minSwipe=100) {
 
 function renderState() {
   const read = new Set(getRead()), groups = {};
+  document.querySelectorAll(".sec-head").forEach(h => h.remove());
+  let lastSec = "";
   document.querySelectorAll(".card").forEach(c => {
     if (read.has(c.dataset.url)) { c.style.display = "none"; return; }
+    const secKey = `${c.dataset.reg} · ${c.dataset.res}`;
+    if (secKey !== lastSec) {
+      const h = document.createElement("div");
+      h.className = "sec-head";
+      h.textContent = secKey;
+      c.parentNode.insertBefore(h, c);
+      lastSec = secKey;
+    }
     c.style.display = "block"; c.style.transform = ""; c.style.opacity = "1";
     if (!c.dataset.sw) { attachSwipe(c, c.id, 120); c.dataset.sw = "1"; }
     const r = c.dataset.reg, s = c.dataset.res || "Allgemein";
