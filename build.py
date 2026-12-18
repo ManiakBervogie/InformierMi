@@ -87,7 +87,7 @@ def make_cards(items):
         badge = f'<span class="badge reg-b">{reg}</span><span class="badge">{res}</span>'
         out.append(
             f'<article class="card" id="{aid}" data-url="{html.escape(url)}" '
-            f'data-reg="{html.escape(a.get("region","Welt"))}" data-res="{html.escape(a.get("ressort") or "Allgemein")}" '
+            f'data-reg="{html.escape(a.get("region","Welt"))}" data-res="{html.escape(a.get("ressort") or "Panorama")}" '
             f'data-title="{html.escape(a["title"])}">'
             f'<div class="meta"><strong>{html.escape(a["quelle"])}</strong>{badge}</div>'
             f'<h2>{html.escape(a["title"])}</h2><p>{html.escape(a["summary"])}</p>'
