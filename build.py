@@ -124,7 +124,10 @@ details{background:#1c1c1c;border:1px solid var(--bdr);border-radius:10px;margin
 details summary{list-style:none;cursor:pointer;padding:11px 12px;font-weight:600;color:#fff;display:flex;justify-content:space-between;align-items:center;user-select:none}
 details summary::-webkit-details-marker{display:none}
 .reg-cnt{background:#263849;color:var(--acc);font-size:.75rem;padding:2px 8px;border-radius:99px}
-.nav-item{display:block;padding:10px 12px;color:#ccc;font-size:.84rem;line-height:1.4;border-top:1px solid #252525;cursor:pointer}
+.nav-item{display:block;padding:10px 12px;color:#ccc;font-size:.84rem;line-height:1.4;border-top:1px solid #252525;cursor:pointer;touch-action:pan-y;transition:transform .2s ease,opacity .2s ease,background .15s}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:#252a30;color:#fff;border:1px solid #3c4652;padding:10px 16px;border-radius:12px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:200;transition:transform .25s ease;font-size:.9rem;white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast button{background:var(--acc);color:#111;border:none;font-weight:600;padding:5px 10px;border-radius:6px}
 .nav-item:hover,.nav-item:active{background:#242a30;color:#fff}
 #menu-btn{display:none}
 @media(max-width:820px){
@@ -160,6 +163,7 @@ function renderState() {
         document.getElementById(item.id).scrollIntoView({ behavior: "smooth" });
         toggleNav(false);
       };
+      attachSwipe(a, item.id);
       det.appendChild(a);
     });
     det.addEventListener("toggle", () => {
@@ -168,10 +172,43 @@ function renderState() {
     tree.appendChild(det);
   });
 }
+
+let lastReadUrl = null, toastTimer = null;
+function showToast() {
+  const t = document.getElementById("toast");
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 5000);
+}
+function undoRead() {
+  if (!lastReadUrl) return;
+  const r = getRead().filter(u => u !== lastReadUrl);
+  localStorage.setItem("read_urls", JSON.stringify(r));
+  lastReadUrl = null;
+  document.getElementById("toast").classList.remove("show");
+  renderState();
+}
+function attachSwipe(el, id) {
+  let startX = 0, dx = 0;
+  el.addEventListener("touchstart", e => { startX = e.touches[0].clientX; el.style.transition = "none"; }, {passive: true});
+  el.addEventListener("touchmove", e => {
+    dx = e.touches[0].clientX - startX;
+    if (Math.abs(dx) > 10) { el.style.transform = `translateX(${dx}px)`; el.style.opacity = Math.max(0.2, 1 - Math.abs(dx) / 180); }
+  }, {passive: true});
+  el.addEventListener("touchend", () => {
+    el.style.transition = "transform .2s ease, opacity .2s ease";
+    if (Math.abs(dx) > 90) {
+      el.style.transform = `translateX(${dx > 0 ? 300 : -300}px)`; el.style.opacity = "0";
+      setTimeout(() => markRead(id), 180);
+    } else { el.style.transform = "translateX(0)"; el.style.opacity = "1"; }
+    dx = 0;
+  });
+}
+
 function markRead(id) {
   const u = document.getElementById(id).dataset.url, r = getRead();
   if (!r.includes(u)) r.push(u);
-  localStorage.setItem("read_urls", JSON.stringify(r)); renderState();
+  lastReadUrl = u; localStorage.setItem("read_urls", JSON.stringify(r)); renderState(); showToast();
 }
 function checkKeys() {
   if (!localStorage.getItem("gem_key") || !localStorage.getItem("gh_tok"))
@@ -236,7 +273,7 @@ def build_html():
         f'<input id="in-gh" type="password" placeholder="GitHub Token">'
         f'<button onclick="saveKeys()">Speichern</button></div>'
         f'<div id="feed">{make_cards(items)}</div></main>'
-        f'<script>{JS}</script></body></html>'
+        f'<script>{JS}</script><div id="toast"><span>Artikel erledigt</span><button onclick="undoRead()">Rückgängig</button></div></body></html>'
     )
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(page)
