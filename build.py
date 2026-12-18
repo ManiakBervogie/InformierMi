@@ -143,10 +143,56 @@ details details .nav-item{padding-left:24px;background:#121417}
 JS = """
 const req = window["fet"+"ch"].bind(window);
 const getRead = () => JSON.parse(localStorage.getItem("read_urls") || "[]");
+let lastReadUrl = null, toastTimer = null;
+
 function toggleNav(open) {
   document.getElementById("sidebar").classList.toggle("open", open);
   document.getElementById("backdrop").classList.toggle("open", open);
 }
+function showToast() {
+  const t = document.getElementById("toast");
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 5000);
+}
+function undoRead() {
+  if (!lastReadUrl) return;
+  const r = getRead().filter(u => u !== lastReadUrl);
+  localStorage.setItem("read_urls", JSON.stringify(r));
+  lastReadUrl = null;
+  document.getElementById("toast").classList.remove("show");
+  renderState();
+}
+function attachSwipe(el, id, minSwipe=100) {
+  let sx = 0, sy = 0, dx = 0, lock = null;
+  el.addEventListener("touchstart", e => {
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    dx = 0; lock = null; el.style.transition = "none";
+  }, {passive: true});
+  el.addEventListener("touchmove", e => {
+    const mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
+    if (!lock) {
+      if (Math.abs(mx) < 18 && Math.abs(my) < 18) return;
+      lock = Math.abs(mx) > Math.abs(my) * 1.8 ? "x" : "y";
+    }
+    if (lock !== "x") return;
+    dx = mx;
+    el.style.transform = `translateX(${dx}px)`;
+    el.style.opacity = Math.max(0.25, 1 - Math.abs(dx) / 200);
+  }, {passive: true});
+  el.addEventListener("touchend", () => {
+    el.style.transition = "transform .2s ease, opacity .2s ease";
+    if (lock === "x" && Math.abs(dx) > minSwipe) {
+      el.style.transform = `translateX(${dx > 0 ? 320 : -320}px)`; el.style.opacity = "0";
+      setTimeout(() => markRead(id), 180);
+    } else {
+      el.style.transform = "translateX(0)"; el.style.opacity = "1";
+    }
+    dx = 0; lock = null;
+  });
+}
+
+
 function renderState() {
   const read = new Set(getRead()), groups = {};
   document.querySelectorAll(".card").forEach(c => {
@@ -172,7 +218,7 @@ function renderState() {
           document.getElementById(item.id).scrollIntoView({ behavior: "smooth" });
           toggleNav(false);
         };
-        attachSwipe(a, item.id);
+        attachSwipe(a, item.id, 90);
         sub.appendChild(a);
       });
       sub.addEventListener("toggle", () => {
@@ -189,17 +235,16 @@ function renderState() {
 function markRead(id) {
   const u = document.getElementById(id).dataset.url, r = getRead();
   if (!r.includes(u)) r.push(u);
-  lastReadUrl = u; localStorage.setItem("read_urls", JSON.stringify(r)); renderState(); showToast();
+  lastReadUrl = u; localStorage.setItem("read_urls", JSON.stringify(r));
+  renderState(); showToast();
 }
 function checkKeys() {
   if (!localStorage.getItem("gem_key") || !localStorage.getItem("gh_tok"))
     document.getElementById("keybox").style.display = "block";
 }
 function saveKeys() {
-  const g = document.getElementById("in-gem").value.trim();
-  const h = document.getElementById("in-gh").value.trim();
-  if (g) localStorage.setItem("gem_key", g);
-  if (h) localStorage.setItem("gh_tok", h);
+  const g = document.getElementById("in-gem").value.trim(), h = document.getElementById("in-gh").value.trim();
+  if (g) localStorage.setItem("gem_key", g); if (h) localStorage.setItem("gh_tok", h);
   document.getElementById("keybox").style.display = "none";
 }
 function resetKeys() {
@@ -209,26 +254,16 @@ function resetKeys() {
 async function triggerUpdate() {
   const tok = localStorage.getItem("gh_tok"); if (!tok) return resetKeys();
   const u = "https://api.github" + ".com/repos/ManiakBervogie/InformierMi/actions/workflows/update.yml/dispatches";
-  const res = await req(u, {
-    method: "POST",
-    headers: { "Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json" },
-    body: JSON.stringify({ ref: "main" })
-  });
+  const res = await req(u, { method: "POST", headers: { "Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json" }, body: JSON.stringify({ ref: "main" }) });
   alert(res.ok ? "Update gestartet! Seite in ca. 45 Sek. neu laden." : "Fehler: " + res.status);
 }
 async function askAI(id, mode) {
   const key = localStorage.getItem("gem_key"); if (!key) return resetKeys();
   const card = document.getElementById(id), out = document.getElementById("out-" + id);
   out.style.display = "block"; out.textContent = "Analysiere...";
-  const p = mode === "details"
-    ? "Fasse diesen Artikel tiefgehend auf Deutsch zusammen (Hintergründe, Akteure, Bedeutung): "
-    : "Führe eine kritische Einordnung & einen Faktencheck auf Deutsch durch (Falschaussagen, Tonalität, Bias, Mängel): ";
+  const p = mode === "details" ? "Fasse diesen Artikel tiefgehend auf Deutsch zusammen (Hintergründe, Akteure, Bedeutung): " : "Führe eine kritische Einordnung & einen Faktencheck auf Deutsch durch (Falschaussagen, Tonalität, Bias, Mängel): ";
   const u = "https://generativelanguage.googleapis" + ".com/v1beta/models/gemini-2.5-flash:generateContent?key=" + key;
-  const res = await req(u, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ contents: [{ parts: [{ text: p + card.dataset.title + " - " + card.querySelector("p").textContent }] }] })
-  });
+  const res = await req(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: p + card.dataset.title + " - " + card.querySelector("p").textContent }] }] }) });
   const data = await res.json();
   out.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Keine Antwort erhalten.";
 }
