@@ -124,7 +124,7 @@ details{background:#1c1c1c;border:1px solid var(--bdr);border-radius:10px;margin
 details summary{list-style:none;cursor:pointer;padding:11px 12px;font-weight:600;color:#fff;display:flex;justify-content:space-between;align-items:center;user-select:none}
 details summary::-webkit-details-marker{display:none}
 .reg-cnt{background:#263849;color:var(--acc);font-size:.75rem;padding:2px 8px;border-radius:99px}
-.nav-item{padding:9px 12px;color:#bbb;font-size:.83rem;line-height:1.35;border-top:1px solid #252525;cursor:pointer}.nav-item span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nav-item{display:block;padding:10px 12px;color:#ccc;font-size:.84rem;line-height:1.4;border-top:1px solid #252525;cursor:pointer}
 .nav-item:hover,.nav-item:active{background:#242a30;color:#fff}
 #menu-btn{display:none}
 @media(max-width:820px){
@@ -155,7 +155,7 @@ function renderState() {
     det.innerHTML = `<summary><span>${reg}</span><span class="reg-cnt">${list.length}</span></summary>`;
     list.forEach(item => {
       const a = document.createElement("div");
-      a.className = "nav-item"; a.innerHTML = `<span>${item.title}</span>`;
+      a.className = "nav-item"; a.textContent = item.title;
       a.onclick = () => {
         document.getElementById(item.id).scrollIntoView({ behavior: "smooth" });
         toggleNav(false);
