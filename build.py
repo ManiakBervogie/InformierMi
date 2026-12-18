@@ -100,13 +100,18 @@ def make_cards(items):
     return "\n".join(out)
 
 CSS = """
-:root{--bg:#121212;--card:#1e1e1e;--txt:#e0e0e0;--acc:#4dabf7;--bdr:#333}
+:root{--bg:#121212;--card:#1e1e1e;--txt:#e0e0e0;--acc:#4dabf7;--bdr:#2c2c2c}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;display:flex}
-#sidebar{width:280px;background:#181818;border-right:1px solid var(--bdr);height:100vh;position:sticky;top:0;overflow-y:auto;padding:14px;transition:transform .25s}
+#backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(2px);z-index:90}
+#backdrop.open{display:block}
+#sidebar{width:300px;background:#161616;border-right:1px solid var(--bdr);height:100vh;position:sticky;top:0;overflow-y:auto;padding:16px;transition:transform .25s ease;z-index:100}
+.sb-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--bdr)}
+.sb-head h3{margin:0;font-size:1.05rem;letter-spacing:.3px}
+#close-sb{display:none;background:transparent;border:none;color:#aaa;font-size:1.2rem;padding:4px 8px}
 main{flex:1;max-width:860px;margin:0 auto;padding:16px}
 .topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-button,.btn{display:inline-flex;align-items:center;gap:6px;background:#2a2a2a;color:var(--txt);border:1px solid var(--bdr);padding:8px 12px;border-radius:8px;cursor:pointer;text-decoration:none;font-size:.9rem}
+button,.btn{display:inline-flex;align-items:center;gap:6px;background:#252525;color:var(--txt);border:1px solid var(--bdr);padding:8px 12px;border-radius:8px;cursor:pointer;text-decoration:none;font-size:.9rem}
 button:hover,.btn:hover{border-color:var(--acc)}
 .card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;margin-bottom:16px}
 .meta{font-size:.85rem;color:#aaa;display:flex;gap:8px;align-items:center;margin-bottom:6px}
@@ -115,20 +120,27 @@ button:hover,.btn:hover{border-color:var(--acc)}
 .ai-out{margin-top:12px;padding:12px;background:#161616;border-left:3px solid var(--acc);border-radius:6px;display:none;line-height:1.5;white-space:pre-wrap}
 #keybox{display:none;background:#1a1a1a;border:1px solid var(--bdr);padding:12px;border-radius:8px;margin-bottom:16px}
 #keybox input{width:100%;padding:8px;margin:6px 0;background:#121212;color:#fff;border:1px solid var(--bdr);border-radius:6px}
-details summary{cursor:pointer;padding:8px 4px;font-weight:600;color:var(--acc)}
-.nav-item{display:block;padding:6px 8px 6px 16px;color:#ccc;font-size:.85rem;border-radius:6px;cursor:pointer}
-.nav-item:hover{background:#252525;color:#fff}
+details{background:#1c1c1c;border:1px solid var(--bdr);border-radius:10px;margin-bottom:10px;overflow:hidden}
+details summary{list-style:none;cursor:pointer;padding:11px 12px;font-weight:600;color:#fff;display:flex;justify-content:space-between;align-items:center;user-select:none}
+details summary::-webkit-details-marker{display:none}
+.reg-cnt{background:#263849;color:var(--acc);font-size:.75rem;padding:2px 8px;border-radius:99px}
+.nav-item{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:9px 12px;color:#bbb;font-size:.83rem;line-height:1.35;border-top:1px solid #252525;cursor:pointer}
+.nav-item:hover,.nav-item:active{background:#242a30;color:#fff}
 #menu-btn{display:none}
 @media(max-width:820px){
-  #sidebar{position:fixed;z-index:99;transform:translateX(-100%)}
+  #sidebar{position:fixed;left:0;top:0;width:84vw;max-width:320px;transform:translateX(-100%);box-shadow:8px 0 24px rgba(0,0,0,.6)}
   #sidebar.open{transform:translateX(0)}
-  #menu-btn{display:inline-flex}
+  #menu-btn,#close-sb{display:inline-flex}
 }
 """
 
 JS = """
 const req = window["fet"+"ch"].bind(window);
 const getRead = () => JSON.parse(localStorage.getItem("read_urls") || "[]");
+function toggleNav(open) {
+  document.getElementById("sidebar").classList.toggle("open", open);
+  document.getElementById("backdrop").classList.toggle("open", open);
+}
 function renderState() {
   const read = new Set(getRead()), groups = {};
   document.querySelectorAll(".card").forEach(c => {
@@ -139,14 +151,14 @@ function renderState() {
   });
   const tree = document.getElementById("nav-tree"); tree.innerHTML = "";
   Object.entries(groups).forEach(([reg, list]) => {
-    const det = document.createElement("details"); det.open = true;
-    det.innerHTML = `<summary>${reg} (${list.length})</summary>`;
+    const det = document.createElement("details");
+    det.innerHTML = `<summary><span>${reg}</span><span class="reg-cnt">${list.length}</span></summary>`;
     list.forEach(item => {
       const a = document.createElement("div");
       a.className = "nav-item"; a.textContent = item.title;
       a.onclick = () => {
         document.getElementById(item.id).scrollIntoView({ behavior: "smooth" });
-        document.getElementById("sidebar").classList.remove("open");
+        toggleNav(false);
       };
       det.appendChild(a);
     });

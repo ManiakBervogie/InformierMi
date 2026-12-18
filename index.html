@@ -1,11 +1,16 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>InformierMi – Weltüberblick</title><style>
-:root{--bg:#121212;--card:#1e1e1e;--txt:#e0e0e0;--acc:#4dabf7;--bdr:#333}
+:root{--bg:#121212;--card:#1e1e1e;--txt:#e0e0e0;--acc:#4dabf7;--bdr:#2c2c2c}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;display:flex}
-#sidebar{width:280px;background:#181818;border-right:1px solid var(--bdr);height:100vh;position:sticky;top:0;overflow-y:auto;padding:14px;transition:transform .25s}
+#backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(2px);z-index:90}
+#backdrop.open{display:block}
+#sidebar{width:300px;background:#161616;border-right:1px solid var(--bdr);height:100vh;position:sticky;top:0;overflow-y:auto;padding:16px;transition:transform .25s ease;z-index:100}
+.sb-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--bdr)}
+.sb-head h3{margin:0;font-size:1.05rem;letter-spacing:.3px}
+#close-sb{display:none;background:transparent;border:none;color:#aaa;font-size:1.2rem;padding:4px 8px}
 main{flex:1;max-width:860px;margin:0 auto;padding:16px}
 .topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-button,.btn{display:inline-flex;align-items:center;gap:6px;background:#2a2a2a;color:var(--txt);border:1px solid var(--bdr);padding:8px 12px;border-radius:8px;cursor:pointer;text-decoration:none;font-size:.9rem}
+button,.btn{display:inline-flex;align-items:center;gap:6px;background:#252525;color:var(--txt);border:1px solid var(--bdr);padding:8px 12px;border-radius:8px;cursor:pointer;text-decoration:none;font-size:.9rem}
 button:hover,.btn:hover{border-color:var(--acc)}
 .card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;margin-bottom:16px}
 .meta{font-size:.85rem;color:#aaa;display:flex;gap:8px;align-items:center;margin-bottom:6px}
@@ -14,14 +19,17 @@ button:hover,.btn:hover{border-color:var(--acc)}
 .ai-out{margin-top:12px;padding:12px;background:#161616;border-left:3px solid var(--acc);border-radius:6px;display:none;line-height:1.5;white-space:pre-wrap}
 #keybox{display:none;background:#1a1a1a;border:1px solid var(--bdr);padding:12px;border-radius:8px;margin-bottom:16px}
 #keybox input{width:100%;padding:8px;margin:6px 0;background:#121212;color:#fff;border:1px solid var(--bdr);border-radius:6px}
-details summary{cursor:pointer;padding:8px 4px;font-weight:600;color:var(--acc)}
-.nav-item{display:block;padding:6px 8px 6px 16px;color:#ccc;font-size:.85rem;border-radius:6px;cursor:pointer}
-.nav-item:hover{background:#252525;color:#fff}
+details{background:#1c1c1c;border:1px solid var(--bdr);border-radius:10px;margin-bottom:10px;overflow:hidden}
+details summary{list-style:none;cursor:pointer;padding:11px 12px;font-weight:600;color:#fff;display:flex;justify-content:space-between;align-items:center;user-select:none}
+details summary::-webkit-details-marker{display:none}
+.reg-cnt{background:#263849;color:var(--acc);font-size:.75rem;padding:2px 8px;border-radius:99px}
+.nav-item{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:9px 12px;color:#bbb;font-size:.83rem;line-height:1.35;border-top:1px solid #252525;cursor:pointer}
+.nav-item:hover,.nav-item:active{background:#242a30;color:#fff}
 #menu-btn{display:none}
 @media(max-width:820px){
-  #sidebar{position:fixed;z-index:99;transform:translateX(-100%)}
+  #sidebar{position:fixed;left:0;top:0;width:84vw;max-width:320px;transform:translateX(-100%);box-shadow:8px 0 24px rgba(0,0,0,.6)}
   #sidebar.open{transform:translateX(0)}
-  #menu-btn{display:inline-flex}
+  #menu-btn,#close-sb{display:inline-flex}
 }
 </style></head><body><aside id="sidebar"><h3 style="margin-top:0">Regionen</h3><div id="nav-tree"></div></aside><main><div class="topbar"><button id="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><button onclick="triggerUpdate()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg> Nachrichten jetzt aktualisieren</button><button onclick="resetKeys()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3"/></svg> Keys zurücksetzen</button></div><div id="keybox"><input id="in-gem" type="password" placeholder="Gemini API Key"><input id="in-gh" type="password" placeholder="GitHub Token"><button onclick="saveKeys()">Speichern</button></div><div id="feed"><article class="card" id="art-0" data-url="https://www.derstandard.at/story/3000000354682/25-jahre-oder-lebenslang-strafmass-fuer-luigi-mangione-wird-verkuendet?ref=rss" data-reg="Österreich" data-title="25 Jahre oder lebenslang? Strafmaß für Luigi Mangione wird verkündet"><div class="meta"><strong>Der Standard</strong></div><h2>25 Jahre oder lebenslang? Strafmaß für Luigi Mangione wird verkündet</h2><p>Vor zwei Jahren erschoss der heute 28-Jährige den Chef der größten US-Krankenversicherung – und wurde von vielen dafür gefeiert. Nun endet ein Prozess, der weit über den Gerichtssaal hinausreicht</p><div class="actions"><button onclick="askAI('art-0','details')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg> KI-Details</button><button onclick="askAI('art-0','fact')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Einordnung & Faktencheck</button><a class="btn" href="https://www.derstandard.at/story/3000000354682/25-jahre-oder-lebenslang-strafmass-fuer-luigi-mangione-wird-verkuendet?ref=rss" target="_blank"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg> Quelle</a><button onclick="markRead('art-0')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Gelesen</button></div><div class="ai-out" id="out-art-0"></div></article>
 <article class="card" id="art-1" data-url="https://www.derstandard.at/story/3000000354683/wie-geht-es-ceuta-nun-nach-dem-massenansturm-ende-juli?ref=rss" data-reg="Österreich" data-title="Wie geht es Ceuta nun nach dem Massenansturm Ende Juli?"><div class="meta"><strong>Der Standard</strong></div><h2>Wie geht es Ceuta nun nach dem Massenansturm Ende Juli?</h2><p>Die Gesamtzahl wurde nach oben korrigiert, ein Lager für Migranten geschlossen und junge Menschen protestierten gegen Rassismus</p><div class="actions"><button onclick="askAI('art-1','details')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg> KI-Details</button><button onclick="askAI('art-1','fact')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Einordnung & Faktencheck</button><a class="btn" href="https://www.derstandard.at/story/3000000354683/wie-geht-es-ceuta-nun-nach-dem-massenansturm-ende-juli?ref=rss" target="_blank"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg> Quelle</a><button onclick="markRead('art-1')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Gelesen</button></div><div class="ai-out" id="out-art-1"></div></article>
@@ -52,6 +60,10 @@ details summary{cursor:pointer;padding:8px 4px;font-weight:600;color:var(--acc)}
 <article class="card" id="art-26" data-url="https://www.thehindu.com/news/international/united-nations-to-vote-on-drawdown-of-nearly-50-year-peacekeeping-force-in-lebanon/article71830143.ece" data-reg="Indien" data-title="United Nations to vote on drawdown of nearly 50-year peacekeeping force in Lebanon"><div class="meta"><strong>The Hindu International</strong><span class="badge">World</span></div><h2>United Nations to vote on drawdown of nearly 50-year peacekeeping force in Lebanon</h2><p>The resolution would enable the peacekeeping force, known as the UN Interim Force in Lebanon, to escort humanitarian convoys and assist the Lebanese armed forces with certain tasks during the drawdown that is set to begin Dec. 31</p><div class="actions"><button onclick="askAI('art-26','details')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg> KI-Details</button><button onclick="askAI('art-26','fact')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Einordnung & Faktencheck</button><a class="btn" href="https://www.thehindu.com/news/international/united-nations-to-vote-on-drawdown-of-nearly-50-year-peacekeeping-force-in-lebanon/article71830143.ece" target="_blank"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg> Quelle</a><button onclick="markRead('art-26')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Gelesen</button></div><div class="ai-out" id="out-art-26"></div></article></div></main><script>
 const req = window["fet"+"ch"].bind(window);
 const getRead = () => JSON.parse(localStorage.getItem("read_urls") || "[]");
+function toggleNav(open) {
+  document.getElementById("sidebar").classList.toggle("open", open);
+  document.getElementById("backdrop").classList.toggle("open", open);
+}
 function renderState() {
   const read = new Set(getRead()), groups = {};
   document.querySelectorAll(".card").forEach(c => {
@@ -62,14 +74,14 @@ function renderState() {
   });
   const tree = document.getElementById("nav-tree"); tree.innerHTML = "";
   Object.entries(groups).forEach(([reg, list]) => {
-    const det = document.createElement("details"); det.open = true;
-    det.innerHTML = `<summary>${reg} (${list.length})</summary>`;
+    const det = document.createElement("details");
+    det.innerHTML = `<summary><span>${reg}</span><span class="reg-cnt">${list.length}</span></summary>`;
     list.forEach(item => {
       const a = document.createElement("div");
       a.className = "nav-item"; a.textContent = item.title;
       a.onclick = () => {
         document.getElementById(item.id).scrollIntoView({ behavior: "smooth" });
-        document.getElementById("sidebar").classList.remove("open");
+        toggleNav(false);
       };
       det.appendChild(a);
     });
