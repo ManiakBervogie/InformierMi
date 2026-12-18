@@ -113,7 +113,7 @@ main{flex:1;max-width:860px;margin:0 auto;padding:16px}
 .topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 button,.btn{display:inline-flex;align-items:center;gap:6px;background:#252525;color:var(--txt);border:1px solid var(--bdr);padding:8px 12px;border-radius:8px;cursor:pointer;text-decoration:none;font-size:.9rem}
 button:hover,.btn:hover{border-color:var(--acc)}
-.card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;margin-bottom:16px;touch-action:pan-y;transition:transform .2s ease,opacity .2s ease}
 .meta{font-size:.85rem;color:#aaa;display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .badge{background:#263849;color:var(--acc);padding:2px 8px;border-radius:99px;font-size:.75rem}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -148,7 +148,7 @@ function renderState() {
   const read = new Set(getRead()), groups = {};
   document.querySelectorAll(".card").forEach(c => {
     if (read.has(c.dataset.url)) { c.style.display = "none"; return; }
-    c.style.display = "block";
+    c.style.display = "block"; c.style.transform = ""; c.style.opacity = "1"; if (!c.dataset.sw) { attachSwipe(c, c.id, 120); c.dataset.sw = "1"; }
     const r = c.dataset.reg;
     (groups[r] = groups[r] || []).push({ id: c.id, title: c.dataset.title });
   });
@@ -188,7 +188,7 @@ function undoRead() {
   document.getElementById("toast").classList.remove("show");
   renderState();
 }
-function attachSwipe(el, id) {
+function attachSwipe(el, id, minSwipe=90) {
   let startX = 0, dx = 0;
   el.addEventListener("touchstart", e => { startX = e.touches[0].clientX; el.style.transition = "none"; }, {passive: true});
   el.addEventListener("touchmove", e => {
@@ -197,7 +197,7 @@ function attachSwipe(el, id) {
   }, {passive: true});
   el.addEventListener("touchend", () => {
     el.style.transition = "transform .2s ease, opacity .2s ease";
-    if (Math.abs(dx) > 90) {
+    if (Math.abs(dx) > minSwipe) {
       el.style.transform = `translateX(${dx > 0 ? 300 : -300}px)`; el.style.opacity = "0";
       setTimeout(() => markRead(id), 180);
     } else { el.style.transform = "translateX(0)"; el.style.opacity = "1"; }
