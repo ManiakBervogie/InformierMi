@@ -103,12 +103,12 @@ CSS = """
 :root{--bg:#121212;--card:#1e1e1e;--txt:#e0e0e0;--acc:#4dabf7;--bdr:#2c2c2c}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;display:flex}
-#backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(2px);z-index:90}
+#backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(2px);z-index:90}
 #backdrop.open{display:block}
-#sidebar{width:300px;background:#161616;border-right:1px solid var(--bdr);height:100vh;position:sticky;top:0;overflow-y:auto;padding:16px;transition:transform .25s ease;z-index:100}
+#sidebar{width:300px;background:#161616;border-right:1px solid var(--bdr);height:100vh;position:sticky;top:0;overflow-y:auto;padding:16px;transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:100}
 .sb-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--bdr)}
-.sb-head h3{margin:0;font-size:1.05rem;letter-spacing:.3px}
-#close-sb{display:none;background:transparent;border:none;color:#aaa;font-size:1.2rem;padding:4px 8px}
+.sb-head h3{margin:0;font-size:1.05rem;color:#fff}
+#close-sb{display:none;background:#252525;border:1px solid var(--bdr);color:#ccc;border-radius:8px;padding:4px 10px;font-size:1rem}
 main{flex:1;max-width:860px;margin:0 auto;padding:16px}
 .topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 button,.btn{display:inline-flex;align-items:center;gap:6px;background:#252525;color:var(--txt);border:1px solid var(--bdr);padding:8px 12px;border-radius:8px;cursor:pointer;text-decoration:none;font-size:.9rem}
@@ -128,7 +128,7 @@ details summary::-webkit-details-marker{display:none}
 .nav-item:hover,.nav-item:active{background:#242a30;color:#fff}
 #menu-btn{display:none}
 @media(max-width:820px){
-  #sidebar{position:fixed;left:0;top:0;width:84vw;max-width:320px;transform:translateX(-100%);box-shadow:8px 0 24px rgba(0,0,0,.6)}
+  #sidebar{position:fixed;left:0;top:0;width:84vw;max-width:320px;transform:translateX(-105%);box-shadow:8px 0 24px rgba(0,0,0,.7)}
   #sidebar.open{transform:translateX(0)}
   #menu-btn,#close-sb{display:inline-flex}
 }
@@ -222,9 +222,11 @@ def build_html():
         f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>{titel}</title><style>{CSS}</style></head><body>'
-        f'<aside id="sidebar"><h3 style="margin-top:0">Regionen</h3>'
+        f'<div id="backdrop" onclick="toggleNav(false)"></div>'
+        f'<aside id="sidebar"><div class="sb-head"><h3>Regionen</h3>'
+        f'<button id="close-sb" onclick="toggleNav(false)">✕</button></div>'
         f'<div id="nav-tree"></div></aside><main><div class="topbar">'
-        f'<button id="menu-btn" onclick="document.getElementById(\'sidebar\').classList.toggle(\'open\')">{ICONS["menu"]}</button>'
+        f'<button id="menu-btn" onclick="toggleNav(true)">{ICONS["menu"]}</button>'
         f'<button onclick="triggerUpdate()">{ICONS["sync"]} Nachrichten jetzt aktualisieren</button>'
         f'<button onclick="resetKeys()">{ICONS["key"]} Keys zurücksetzen</button></div>'
         f'<div id="keybox"><input id="in-gem" type="password" placeholder="Gemini API Key">'
