@@ -1,0 +1,52 @@
+{
+  "titel": "InformierMi – Weltüberblick",
+  "artikel_pro_quelle": 3,
+  "schluesselwoerter_filter": [],
+  "quellen": [
+    {
+      "kategorie": "Österreich",
+      "name": "Der Standard",
+      "url": "https://derstandard.at/rss"
+    },
+    {
+      "kategorie": "Österreich",
+      "name": "Die Presse",
+      "url": "https://diepresse.com/rss"
+    },
+    {
+      "kategorie": "Österreich",
+      "name": "OÖNachrichten",
+      "url": "https://nachrichten.at/storage/rss/rss/nachrichten.xml"
+    },
+    {
+      "kategorie": "Europa & Westen",
+      "name": "NZZ International",
+      "url": "https://nzz.ch/international.rss"
+    },
+    {
+      "kategorie": "Europa & Westen",
+      "name": "The Guardian World",
+      "url": "https://theguardian.com/world/rss"
+    },
+    {
+      "kategorie": "Südamerika",
+      "name": "MercoPress",
+      "url": "https://mercopress.com/rss"
+    },
+    {
+      "kategorie": "Afrika",
+      "name": "AllAfrica Top News",
+      "url": "https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf"
+    },
+    {
+      "kategorie": "Asien",
+      "name": "South China Morning Post",
+      "url": "https://scmp.com/rss/91/feed"
+    },
+    {
+      "kategorie": "Indien",
+      "name": "The Hindu International",
+      "url": "https://thehindu.com/news/international/feeder/default.rss"
+    }
+  ]
+}
