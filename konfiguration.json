@@ -48,5 +48,17 @@
       "name": "The Hindu International",
       "url": "https://thehindu.com/news/international/feeder/default.rss"
     }
+  ],
+  "zeitplan": [
+    {
+      "tage": "1-4",
+      "beschreibung": "Montag bis Donnerstag",
+      "uhrzeit": "03:30"
+    },
+    {
+      "tage": "5-7",
+      "beschreibung": "Freitag bis Sonntag",
+      "uhrzeit": "06:00"
+    }
   ]
 }
