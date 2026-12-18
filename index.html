@@ -16,6 +16,8 @@ button:hover,.btn:hover{border-color:var(--acc)}
 .meta{font-size:.85rem;color:#aaa;display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .badge.reg-b{background:#2d2638;color:#c084fc}
 .sec-head{position:sticky;top:0;z-index:10;background:rgba(18,18,18,.92);backdrop-filter:blur(6px);padding:10px 4px;margin:20px 0 12px;border-bottom:1px solid var(--bdr);font-size:.95rem;font-weight:700;color:var(--acc)}
+.badge.reg-b{background:#2d2638;color:#c084fc}
+.sec-head{position:sticky;top:0;z-index:10;background:rgba(18,18,18,.92);backdrop-filter:blur(6px);padding:10px 4px;margin:20px 0 12px;border-bottom:1px solid var(--bdr);font-size:.95rem;font-weight:700;color:var(--acc)}
 .badge{background:#263849;color:var(--acc);padding:2px 8px;border-radius:99px;font-size:.75rem}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .ai-out{margin-top:12px;padding:12px;background:#161616;border-left:3px solid var(--acc);border-radius:6px;display:none;line-height:1.5;white-space:pre-wrap}
@@ -128,8 +130,18 @@ function renderState() {
   const read = new Set(getRead()), groups = {};
   document.querySelectorAll(".sec-head").forEach(h => h.remove());
   let lastSec = "";
+  document.querySelectorAll(".sec-head").forEach(h => h.remove());
+  let lastSec = "";
   document.querySelectorAll(".card").forEach(c => {
     if (read.has(c.dataset.url)) { c.style.display = "none"; return; }
+    const secKey = `${c.dataset.reg} · ${c.dataset.res}`;
+    if (secKey !== lastSec) {
+      const h = document.createElement("div");
+      h.className = "sec-head";
+      h.textContent = secKey;
+      c.parentNode.insertBefore(h, c);
+      lastSec = secKey;
+    }
     const secKey = `${c.dataset.reg} · ${c.dataset.res}`;
     if (secKey !== lastSec) {
       const h = document.createElement("div");
