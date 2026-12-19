@@ -1,6 +1,6 @@
 import json, os, re, time, html
 import feedparser
-from deep_translator import GoogleTranslator
+from deep_translator import GoogleTranslator, MyMemoryTranslator
 
 ARCHIV_FILE, KONFIG_FILE, MAX_AGE = "archiv.json", "konfiguration.json", 36 * 3600
 
@@ -35,6 +35,29 @@ def classify_context(title, summary):
             best_cat, best_score = cat, score
     return best_cat
 
+def batch_uebersetze(archiv):
+    todo = [(k, v) for k, v in archiv.items() if not v.get("translated") and not v.get("lang", "de").lower().startswith("de")]
+    if not todo:
+        return
+    texts = [x for _, v in todo for x in (v["title"][:1500], v["summary"][:3000])]
+    res = None
+    try:
+        res = GoogleTranslator(source="auto", target="de").translate_batch(texts)
+    except Exception as e:
+        print("Google-Batch-Fallback:", e)
+    for i, (k, v) in enumerate(todo):
+        t_new = res[2*i] if res and len(res) > 2*i and res[2*i] else None
+        s_new = res[2*i+1] if res and len(res) > 2*i+1 and res[2*i+1] else None
+        if not t_new or not s_new:
+            try:
+                src = v.get("lang", "en")[:2]
+                t_new = t_new or MyMemoryTranslator(source=src, target="de").translate(v["title"][:450])
+                s_new = s_new or MyMemoryTranslator(source=src, target="de").translate(v["summary"][:450])
+            except Exception as e:
+                print("MyMemory-Fallback:", e)
+        if t_new and s_new:
+            v["title"], v["summary"], v["translated"] = t_new, s_new, True
+
 def load_data():
     with open(KONFIG_FILE, "r", encoding="utf-8") as f: cfg = json.load(f)
     archiv = json.load(open(ARCHIV_FILE, "r", encoding="utf-8")) if os.path.exists(ARCHIV_FILE) else {}
@@ -50,17 +73,18 @@ def load_data():
             link = e.get("link", "").strip()
             if not link: continue
             if link not in archiv:
-                t_de = uebersetze(clean_html(e.get("title", "")), lang)
-                s_de = uebersetze(clean_html(e.get("summary", e.get("description", ""))), lang)
+                t_raw = clean_html(e.get("title", ""))
+                s_raw = clean_html(e.get("summary", e.get("description", "")))
+                is_de = lang.lower().startswith("de")
                 archiv[link] = {
-                    "title": t_de, "summary": s_de, "quelle": q.get("name", "Quelle"),
-                    "region": reg, "ressort": classify_context(t_de, s_de),
-                    "lang": lang, "ts": now, "translated": True
+                    "title": t_raw, "summary": s_raw, "quelle": q.get("name", "Quelle"),
+                    "region": reg, "ressort": classify_context(t_raw, s_raw),
+                    "lang": lang, "ts": now, "translated": is_de
                 }
-            elif not archiv[link].get("translated") and not lang.startswith("de"):
-                archiv[link]["title"] = uebersetze(archiv[link]["title"], lang)
-                archiv[link]["summary"] = uebersetze(archiv[link]["summary"], lang)
-                archiv[link]["translated"] = True
+            elif any(d in link for d in en_domains) and archiv[link].get("lang") == "de":
+                archiv[link]["lang"] = "en"
+                archiv[link]["translated"] = False
+    batch_uebersetze(archiv)
     for v in archiv.values():
         v["ressort"] = classify_context(v.get("title", ""), v.get("summary", ""))
     with open(ARCHIV_FILE, "w", encoding="utf-8") as f: json.dump(archiv, f, ensure_ascii=False, indent=2)

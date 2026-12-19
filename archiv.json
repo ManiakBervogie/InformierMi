@@ -127,7 +127,7 @@
     "ressort": "Weltpolitik",
     "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://www.theguardian.com/global-development/2026/dec/17/musevenis-son-calls-for-repeal-of-ugandas-draconian-anti-gay-laws": {
     "title": "Museveni’s son calls for repeal of Uganda’s draconian anti-gay laws",
@@ -137,7 +137,7 @@
     "ressort": "Panorama",
     "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://www.theguardian.com/world/2026/dec/16/uk-diplomats-united-nations-report-uae-sudan-civil-war": {
     "title": "UK diplomats call for release of UN report on UAE’s role in Sudan civil war",
@@ -457,7 +457,7 @@
     "ressort": "Panorama",
     "lang": "en",
     "ts": 1797709295.6557453,
-    "translated": true
+    "translated": false
   },
   "https://en.mercopress.com/2026/12/19/release-of-new-epstein-files-faces-long-legal-battle-despite-veto-override?utm_source=feed&utm_medium=rss&utm_content=main&utm_campaign=rss": {
     "title": "Release of new Epstein files faces long legal battle despite veto override",
@@ -467,7 +467,7 @@
     "ressort": "Weltpolitik",
     "lang": "en",
     "ts": 1797709295.6557453,
-    "translated": true
+    "translated": false
   },
   "https://en.mercopress.com/2026/12/19/ancap-races-against-clock-to-save-uruguay-s-2027-hydrocarbon-exploration?utm_source=feed&utm_medium=rss&utm_content=main&utm_campaign=rss": {
     "title": "Ancap races against clock to save Uruguay's 2027 hydrocarbon exploration",
@@ -477,7 +477,7 @@
     "ressort": "Panorama",
     "lang": "en",
     "ts": 1797709295.6557453,
-    "translated": true
+    "translated": false
   },
   "https://en.mercopress.com/2026/12/18/uk-responds-after-argentine-mp-tears-british-flag-in-congress?utm_source=feed&utm_medium=rss&utm_content=main&utm_campaign=rss": {
     "title": "UK responds after Argentine MP tears British flag in Congress",
@@ -487,7 +487,7 @@
     "ressort": "Sport",
     "lang": "en",
     "ts": 1797709295.6557453,
-    "translated": true
+    "translated": false
   },
   "https://allafrica.com/stories/202612180472.html": {
     "title": "Tanzania: Tanzania's Economy Gains Momentum as Government Turns to Private Investment to Sustain Growth",
@@ -497,7 +497,7 @@
     "ressort": "Wirtschaft & Finanzen",
     "lang": "en",
     "ts": 1797709295.6557453,
-    "translated": true
+    "translated": false
   },
   "https://allafrica.com/stories/202612010304.html": {
     "title": "Southern Africa: SADC Administrative Tribunal Honours Outgoing Justices and Swears in New Members",
@@ -507,7 +507,7 @@
     "ressort": "Panorama",
     "lang": "en",
     "ts": 1797709295.6557453,
-    "translated": true
+    "translated": false
   },
   "https://allafrica.com/stories/202612180397.html": {
     "title": "Rwanda: First Migrants Rejected By Group of EU Countries to Arrive in Rwanda By Mid-2027",
@@ -517,7 +517,7 @@
     "ressort": "Weltpolitik",
     "lang": "en",
     "ts": 1797709295.6557453,
-    "translated": true
+    "translated": false
   },
   "https://www.scmp.com/news/world/europe/article/3378728/romania-accuses-russia-over-black-sea-drone-attacks-3-ships": {
     "title": "Romania accuses Russia over Black Sea drone attacks on 3 ships",
@@ -527,7 +527,7 @@
     "ressort": "Weltpolitik",
     "lang": "en",
     "ts": 1797709295.6557453,
-    "translated": true
+    "translated": false
   },
   "https://www.scmp.com/news/asia/south-asia/article/3378727/4-die-bangladesh-clashes-between-ex-pm-hasina-supporters-and-police": {
     "title": "5 die in Bangladesh clashes between ex-PM Hasina supporters, security forces",
@@ -537,7 +537,7 @@
     "ressort": "Panorama",
     "lang": "en",
     "ts": 1797709295.6557453,
-    "translated": true
+    "translated": false
   },
   "https://www.scmp.com/news/world/africa/article/3378726/who-boss-again-visits-ebola-hit-drc-violence-hinders-response": {
     "title": "WHO boss again visits Ebola-hit DRC as violence hinders response",
@@ -547,7 +547,7 @@
     "ressort": "Panorama",
     "lang": "en",
     "ts": 1797709295.6557453,
-    "translated": true
+    "translated": false
   },
   "https://www.thehindu.com/news/international/romanian-president-blames-russia-for-drone-attacks-against-3-ships-in-black-sea/article71836070.ece": {
     "title": "Romanian President blames Russia for drone attacks against 3 ships in Black Sea",
@@ -557,7 +557,7 @@
     "ressort": "Panorama",
     "lang": "en",
     "ts": 1797709295.6557453,
-    "translated": true
+    "translated": false
   },
   "https://www.thehindu.com/news/international/un-extends-peacekeeping-mission-in-congo-for-year/article71836065.ece": {
     "title": "UN extends peacekeeping mission in Congo for year",
@@ -567,7 +567,7 @@
     "ressort": "Panorama",
     "lang": "en",
     "ts": 1797709295.6557453,
-    "translated": true
+    "translated": false
   },
   "https://www.thehindu.com/news/international/fresh-clashes-in-bangladesh-leave-several-dead-injured-amid-hasina-planned-return/article71835170.ece": {
     "title": "At least 5 killed, over 60 injured in fresh clashes in Bangladesh amid Hasina’s planned return",
@@ -577,6 +577,6 @@
     "ressort": "Wissenschaft & Tech",
     "lang": "en",
     "ts": 1797709295.6557453,
-    "translated": true
+    "translated": false
   }
 }
