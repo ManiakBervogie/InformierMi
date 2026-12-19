@@ -201,18 +201,8 @@ function renderState() {
   const read = new Set(getRead()), groups = {};
   document.querySelectorAll(".sec-head").forEach(h => h.remove());
   let lastSec = "";
-  document.querySelectorAll(".sec-head").forEach(h => h.remove());
-  let lastSec = "";
   document.querySelectorAll(".card").forEach(c => {
     if (read.has(c.dataset.url)) { c.style.display = "none"; return; }
-    const secKey = `${c.dataset.res}`;
-    if (secKey !== lastSec) {
-      const h = document.createElement("div");
-      h.className = "sec-head";
-      h.textContent = secKey;
-      c.parentNode.insertBefore(h, c);
-      lastSec = secKey;
-    }
     const secKey = `${c.dataset.res}`;
     if (secKey !== lastSec) {
       const h = document.createElement("div");
