@@ -125,7 +125,7 @@
     "quelle": "The Guardian World",
     "region": "Europa & Westen",
     "ressort": "Weltpolitik",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
     "translated": true
   },
@@ -135,7 +135,7 @@
     "quelle": "The Guardian World",
     "region": "Europa & Westen",
     "ressort": "Panorama",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
     "translated": true
   },
@@ -145,9 +145,9 @@
     "quelle": "The Guardian World",
     "region": "Europa & Westen",
     "ressort": "Sport",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://en.mercopress.com/2026/12/17/uruguay-welcomes-brazil-canada-trade-talks-outside-mercosur?utm_source=feed&utm_medium=rss&utm_content=main&utm_campaign=rss": {
     "title": "Uruguay welcomes Brazil-Canada trade talks outside Mercosur",
@@ -155,9 +155,9 @@
     "quelle": "MercoPress",
     "region": "Südamerika",
     "ressort": "Panorama",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://en.mercopress.com/2026/12/17/new-york-judge-to-rule-on-whether-maduro-has-head-of-state-immunity?utm_source=feed&utm_medium=rss&utm_content=main&utm_campaign=rss": {
     "title": "New York judge to rule on whether Maduro has head-of-state immunity",
@@ -165,9 +165,9 @@
     "quelle": "MercoPress",
     "region": "Südamerika",
     "ressort": "Panorama",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://en.mercopress.com/2026/12/17/argentina-receives-first-us-black-hawk-helicopters?utm_source=feed&utm_medium=rss&utm_content=main&utm_campaign=rss": {
     "title": "Argentina receives first US Black Hawk helicopters",
@@ -175,9 +175,9 @@
     "quelle": "MercoPress",
     "region": "Südamerika",
     "ressort": "Panorama",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://allafrica.com/stories/202612180151.html": {
     "title": "Africa: All of Africa Today - December 18, 2026",
@@ -185,9 +185,9 @@
     "quelle": "AllAfrica Top News",
     "region": "Afrika",
     "ressort": "Panorama",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://allafrica.com/stories/202612180132.html": {
     "title": "South Africa: ConCourt to Clarify ANC Candidates List Ruling - South African News Briefs - December 18, 2026",
@@ -195,9 +195,9 @@
     "quelle": "AllAfrica Top News",
     "region": "Afrika",
     "ressort": "Panorama",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://allafrica.com/stories/202612180145.html": {
     "title": "Nigeria: Why Nigeria Ranked Second On Global Conflict Index",
@@ -205,9 +205,9 @@
     "quelle": "AllAfrica Top News",
     "region": "Afrika",
     "ressort": "Panorama",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://www.scmp.com/week-asia/health-environment/article/3378601/philippines-races-solve-mass-sea-turtle-deaths-clues-fade": {
     "title": "Philippines races to solve mass sea turtle deaths before clues fade",
@@ -215,9 +215,9 @@
     "quelle": "South China Morning Post",
     "region": "Asien",
     "ressort": "Panorama",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://www.scmp.com/news/china/science/article/3378582/chinese-scientists-create-edible-noodle-battery-power-implants": {
     "title": "Chinese scientists create edible noodle-like battery to power implants",
@@ -225,9 +225,9 @@
     "quelle": "South China Morning Post",
     "region": "Asien",
     "ressort": "Panorama",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://www.scmp.com/news/world/united-states-canada/article/3378597/ai-talking-toys-land-us-retailers-naughty-list-sex-talk-dangerous-advice": {
     "title": "AI talking toys land on US retailers’ naughty list for sex chats, dangerous advice",
@@ -235,9 +235,9 @@
     "quelle": "South China Morning Post",
     "region": "Asien",
     "ressort": "Panorama",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://www.thehindu.com/news/international/nepal-foreign-minister-to-visit-syria-israel-after-four-peacekeepers-killed-in-strike/article71830257.ece": {
     "title": "Nepal Foreign Minister to visit Syria, Israel after four peacekeepers killed in strike",
@@ -245,9 +245,9 @@
     "quelle": "The Hindu International",
     "region": "Indien",
     "ressort": "Weltpolitik",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://www.thehindu.com/news/international/luigi-mangione-set-to-be-sentenced-on-federal-charges-in-killing-of-unitedhealthcare-ceo/article71830078.ece": {
     "title": "Luigi Mangione set to be sentenced on federal charges in killing of UnitedHealthcare CEO",
@@ -255,9 +255,9 @@
     "quelle": "The Hindu International",
     "region": "Indien",
     "ressort": "Wissenschaft & Tech",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://www.thehindu.com/news/international/united-nations-to-vote-on-drawdown-of-nearly-50-year-peacekeeping-force-in-lebanon/article71830143.ece": {
     "title": "United Nations to vote on drawdown of nearly 50-year peacekeeping force in Lebanon",
@@ -265,9 +265,9 @@
     "quelle": "The Hindu International",
     "region": "Indien",
     "ressort": "Panorama",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581403.8139677,
-    "translated": true
+    "translated": false
   },
   "https://www.diepresse.com/41561199/kinder-und-jugendhilfe-mehr-gefaehrdungsmeldungen-vor-weihnachten": {
     "title": "Kinder- und Jugendhilfe: Mehr Gefährdungsmeldungen vor Weihnachten",
@@ -285,9 +285,9 @@
     "quelle": "The Hindu International",
     "region": "Indien",
     "ressort": "Weltpolitik",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581926.2424092,
-    "translated": true
+    "translated": false
   },
   "https://www.thehindu.com/news/international/several-people-injured-in-clashes-in-southwestern-bangladesh-ahead-of-hasinas-planned-return/article71829789.ece": {
     "title": "At least 15 people injured in clashes in southwestern Bangladesh ahead of Hasina’s planned return",
@@ -295,9 +295,9 @@
     "quelle": "The Hindu International",
     "region": "Indien",
     "ressort": "Panorama",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797581926.2424092,
-    "translated": true
+    "translated": false
   },
   "https://www.nachrichten.at/sport/wintersport/black_wings/eishockey-profi-trotz-diabetes-kein-problem-fuer-black-wings-verteidiger-wimmer;art107,4242855#ref=rss": {
     "title": "Eishockey-Profi trotz Diabetes? »Kein Problem« für Black-Wings-Verteidiger Wimmer",
@@ -325,8 +325,258 @@
     "quelle": "The Hindu International",
     "region": "Indien",
     "ressort": "Weltpolitik",
-    "lang": "de",
+    "lang": "en",
     "ts": 1797582578.722333,
+    "translated": false
+  },
+  "https://www.derstandard.at/story/3000000354494/digitale-bescherung-unterm-christbaum-wo-die-welt-noch-aus-baukloetzen-besteht?ref=rss": {
+    "title": "Digitale Bescherung unterm Christbaum? Wo die Welt noch aus Bauklötzen besteht",
+    "summary": "Zu Weihnachten wächst die Sehnsucht nach einem Ausgleich zur Digitalisierung – mit Holz statt Hightech, Tinte statt Touchscreen und Brettspielen statt Zocken. Wie Matador, Miller und Piatnik gegen den Zeitgeist bestehen",
+    "quelle": "Der Standard",
+    "region": "Österreich",
+    "ressort": "Panorama",
+    "lang": "de",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.derstandard.at/story/3000000352160/bekommen-auch-die-schlimmen-kinder-geschenke-liebes-christkind?ref=rss": {
+    "title": "\"Bekommen auch die schlimmen Kinder Geschenke, liebes Christkind?\"",
+    "summary": "Treffpunkt Weihnachtskrippe am Christkindlmarkt: Die Kinder haben eine lange Liste mit Fragen. Das Christkind hat auf alles eine Antwort. Auf fast alles",
+    "quelle": "Der Standard",
+    "region": "Österreich",
+    "ressort": "Wissenschaft & Tech",
+    "lang": "de",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.derstandard.at/story/3000000354415/sauerstoff-spott-und-schneckenschleim-warum-im-dresdner-terrorprozess-so-wenig-weitergeht?ref=rss": {
+    "title": "Sauerstoff, Spott und Schneckenschleim: Warum im Dresdner Terrorprozess so wenig weitergeht",
+    "summary": "Ende 2026 sollte der Prozess gegen die \"Sächsischen Separatisten\" abgeschlossen sein. Doch nach einem Jahr ist kein Ende in Sicht. Dafür sorgt ein Heer von Anwälten, das die Gruppe um die Brüder Schimanek vertritt",
+    "quelle": "Der Standard",
+    "region": "Österreich",
+    "ressort": "Chronik & Gesellschaft",
+    "lang": "de",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.diepresse.com/41565553/langjaehriger-wienerberger-chef-heimo-scheuch-im-alter-von-60-jahren-gestorben": {
+    "title": "Langjähriger Wienerberger-Chef Heimo Scheuch im Alter von 60 Jahren gestorben",
+    "summary": "Heimo Scheuch war 17 Jahre lang Chef des Ziegelkonzerns Wienerberger und zehn Jahre lang Aufsichtsratsvorsitzender der Wiener Börse. Am Freitag ist er im Alter von 60 Jahren gestorben.",
+    "quelle": "Die Presse",
+    "region": "Österreich",
+    "ressort": "Wirtschaft & Finanzen",
+    "lang": "de",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.diepresse.com/41565622/proteste-gegen-hohe-lebenshaltungskosten-in-frankreich-hunderte-festnahmen-und-traenengaseinsatz": {
+    "title": "Proteste gegen hohe Lebenshaltungskosten in Frankreich: Hunderte Festnahmen und Tränengaseinsatz",
+    "summary": "Landesweit waren 70.000 Polizisten und Gendarmen im Einsatz. Aus Sorge vor Ausschreitungen vernagelten viele Geschäfte ihre Schaufenster.",
+    "quelle": "Die Presse",
+    "region": "Österreich",
+    "ressort": "Panorama",
+    "lang": "de",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.diepresse.com/41565320/trump-droht-suedkorea-wegen-us-handelsdefizits-mit-truppenabzug": {
+    "title": "Trump droht Südkorea wegen US-Handelsdefizits mit Truppenabzug",
+    "summary": "Südkorea setzt auf den Ausbau der eigenen Streitkräfte, Präsident Lee dankt will Trumps „Rolle als Friedenstifter aktiv unterstützen“.",
+    "quelle": "Die Presse",
+    "region": "Österreich",
+    "ressort": "Weltpolitik",
+    "lang": "de",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.nachrichten.at/politik/innenpolitik/auszeit-wgs-gesetzesentwurf-soll-bis-jahresende-in-begutachtung;art385,4243411#ref=rss": {
+    "title": "»Auszeit-WGs«: Gesetzesentwurf soll bis Jahresende in Begutachtung",
+    "summary": "WIEN. Justizministerin Anna Sporrer (SPÖ) will den Gesetzesentwurf zur Anhaltung von strafunmündigen Intensivtätern in sogenannten \"Auszeit-WGs\" noch vor Jahresende in Begutachtung schicken.",
+    "quelle": "OÖNachrichten",
+    "region": "Österreich",
+    "ressort": "Innenpolitik",
+    "lang": "de",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.nachrichten.at/panorama/chronik/messenger-ueberwachung-dsn-sieht-keine-alternative;art58,4243434#ref=rss": {
+    "title": "Messenger-Überwachung: DSN sieht keine Alternative",
+    "summary": "WIEN. Die Direktion Staatsschutz und Nachrichtendienst (DSN) sieht keine Alternative zur in Teilen vom Verfassungsgerichtshof (VfGH) gekippten Messenger-Überwachung.",
+    "quelle": "OÖNachrichten",
+    "region": "Österreich",
+    "ressort": "Panorama",
+    "lang": "de",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.nachrichten.at/kultur/das-beginnt-das-neue-jahr-auf-schloss-weinberg;art16,4242972#ref=rss": {
+    "title": "Das beginnt das neue Jahr auf Schloss Weinberg",
+    "summary": "Auf Schloss Weinberg lassen bekannte Bühnengrößen den Neujahrsauftakt mit Worten und Klängen strahlen.",
+    "quelle": "OÖNachrichten",
+    "region": "Österreich",
+    "ressort": "Panorama",
+    "lang": "de",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.nzz.ch/international/explosion-in-serbischer-sprengstofffabrik-der-amerikanische-geheimdienst-beschuldigt-laut-einem-bericht-russland-der-sabotage-ld.10097650": {
+    "title": "Explosion in serbischer Sprengstofffabrik: Der amerikanische Geheimdienst beschuldigt laut einem Bericht Russland der Sabotage",
+    "summary": "Amerikanische Beamte und ein Geheimdienstmitarbeiter machen den russischen Geheimdienst für die Detonationen in der Sprengstofffabrik verantwortlich. Das berichtet die «New York Times».",
+    "quelle": "NZZ International",
+    "region": "Europa & Westen",
+    "ressort": "Weltpolitik",
+    "lang": "de",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.nzz.ch/international/donald-trump-und-epstein-akten-ein-politisches-eigentor-ld.10096814": {
+    "title": "Trump sabotiert sich selbst: Mit dem Epstein-Veto hat er seine eigene Partei praktisch bis zum letzten Mann gegen sich aufgebracht",
+    "summary": "Der amerikanische Präsident wollte weitere Veröffentlichungen zum Sexualstraftäter verhindern. Doch er hat sich völlig verspekuliert. Und bei den Republikanern rumort es nicht nur wegen Epstein.",
+    "quelle": "NZZ International",
+    "region": "Europa & Westen",
+    "ressort": "Weltpolitik",
+    "lang": "de",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.nzz.ch/international/oberhaus-durch-senat-ersetzen-burnhams-plan-sorgt-fuer-furore-ld.10096517": {
+    "title": "Dem House of Lords droht das Ende – entgegen den Gepflogenheiten schaltet sich nun gar König Charles ein",
+    "summary": "Die Ankündigung des britischen Premierministers, das altehrwürdige Oberhaus durch einen gewählten Senat zu ersetzen, sorgt für Furore. Im Volk dürften die Pläne allerdings populär sein.",
+    "quelle": "NZZ International",
+    "region": "Europa & Westen",
+    "ressort": "Panorama",
+    "lang": "de",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.theguardian.com/us-news/2026/dec/18/equatorial-guinea-eritrea-us-deportation": {
+    "title": "Equatorial Guinea could send man deported by US back to Eritrea, UN warns",
+    "summary": "Filimon Ghirmay had sought refuge in US and was deported despite being granted protection against removal An Eritrean man who sought safety in the United States but was deported to Equatorial Guinea has been told he is being sent back to his home country, United Nations experts said on Friday. The development comes despite a US judge ruling he could not be sent back to Eritrea because he faces persecution. A press statement from the office of the UN high commissioner for human rights said authorities in Equatorial Guinea told Filimon Ghirmay – who had previously been issued documents by the UN refugee agency – that a flight had been booked for his deportation back to Eritrea on Sunday. Continue reading...",
+    "quelle": "The Guardian World",
+    "region": "Europa & Westen",
+    "ressort": "Panorama",
+    "lang": "en",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://en.mercopress.com/2026/12/19/release-of-new-epstein-files-faces-long-legal-battle-despite-veto-override?utm_source=feed&utm_medium=rss&utm_content=main&utm_campaign=rss": {
+    "title": "Release of new Epstein files faces long legal battle despite veto override",
+    "summary": "Donald Trump's administration is laying the groundwork for a court battle that could delay or block the release of further files on Jeffrey Epstein, even though Congress overrode the president's veto to pass a law requiring their disclosure, legal experts told the BBC.",
+    "quelle": "MercoPress",
+    "region": "Südamerika",
+    "ressort": "Weltpolitik",
+    "lang": "en",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://en.mercopress.com/2026/12/19/ancap-races-against-clock-to-save-uruguay-s-2027-hydrocarbon-exploration?utm_source=feed&utm_medium=rss&utm_content=main&utm_campaign=rss": {
+    "title": "Ancap races against clock to save Uruguay's 2027 hydrocarbon exploration",
+    "summary": "Uruguay's state oil company Ancap plans to file its appeal on Wednesday 23 December against the precautionary order that suspended hydrocarbon exploration in Uruguayan waters, in a race against the start of the judicial recess on 25 December.",
+    "quelle": "MercoPress",
+    "region": "Südamerika",
+    "ressort": "Panorama",
+    "lang": "en",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://en.mercopress.com/2026/12/18/uk-responds-after-argentine-mp-tears-british-flag-in-congress?utm_source=feed&utm_medium=rss&utm_content=main&utm_campaign=rss": {
+    "title": "UK responds after Argentine MP tears British flag in Congress",
+    "summary": "The British embassy in Buenos Aires described as \"inappropriate and offensive\" the action of Argentine congressman Aldo Leiva, who tore up a United Kingdom flag during the debate on the National Sovereignty Defence bill.",
+    "quelle": "MercoPress",
+    "region": "Südamerika",
+    "ressort": "Sport",
+    "lang": "en",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://allafrica.com/stories/202612180472.html": {
+    "title": "Tanzania: Tanzania's Economy Gains Momentum as Government Turns to Private Investment to Sustain Growth",
+    "summary": "[allAfrica] With economic growth reaching 6.3 percent and inflation remaining contained, the East African nation is seeking to transform its economic resilience into industrial expansion, job creation and greater financial independence.",
+    "quelle": "AllAfrica Top News",
+    "region": "Afrika",
+    "ressort": "Wirtschaft & Finanzen",
+    "lang": "en",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://allafrica.com/stories/202612010304.html": {
+    "title": "Southern Africa: SADC Administrative Tribunal Honours Outgoing Justices and Swears in New Members",
+    "summary": "[SADC] The Southern African Development Community Administrative Tribunal (SADCAT) marked a significant milestone with a Retirement and Swearing-in Ceremony held at the Industrial Court in Gaborone, Botswana, on 30 November 2026. The event honoured six outgoing Justices for their distinguished service and welcomed six newly appointed members to the Bench, reaffirming SADCAT's commitment to judicial excellence, accountability, and the rule of law within the SADC Community.",
+    "quelle": "AllAfrica Top News",
+    "region": "Afrika",
+    "ressort": "Panorama",
+    "lang": "en",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://allafrica.com/stories/202612180397.html": {
+    "title": "Rwanda: First Migrants Rejected By Group of EU Countries to Arrive in Rwanda By Mid-2027",
+    "summary": "[RFI] Rwanda expects to receive the first group of rejected asylum seekers by mid-2027 under a deportation deal with five European countries. Germany, Denmark, Austria, Greece and the Netherlands announced the agreement in November.",
+    "quelle": "AllAfrica Top News",
+    "region": "Afrika",
+    "ressort": "Weltpolitik",
+    "lang": "en",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.scmp.com/news/world/europe/article/3378728/romania-accuses-russia-over-black-sea-drone-attacks-3-ships": {
+    "title": "Romania accuses Russia over Black Sea drone attacks on 3 ships",
+    "summary": "Romania’s president on Saturday accused Russia of launching drone attacks a day earlier in the Black Sea that struck three merchant ships, leaving one ablaze. “There is absolutely no doubt: this is Russian aggression against commercial vessels,” Nicusor Dan told a press conference, adding that Romania had “scientific evidence from the examination of drone debris”. The European Union and France condemned the attacks. European Council President António Costa said on X that these “Russian drone...",
+    "quelle": "South China Morning Post",
+    "region": "Asien",
+    "ressort": "Weltpolitik",
+    "lang": "en",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.scmp.com/news/asia/south-asia/article/3378727/4-die-bangladesh-clashes-between-ex-pm-hasina-supporters-and-police": {
+    "title": "5 die in Bangladesh clashes between ex-PM Hasina supporters, security forces",
+    "summary": "Security forces clashed with supporters of ousted Bangladeshi leader Sheikh Hasina on Saturday, leaving at least five people dead and more than 60 injured, many reportedly with gunshot wounds, as tensions ran high ahead of Hasina’s possible return from exile. The clashes broke out in the central Bangladeshi districts of Gopalganj, Hasina’s ancestral home, and nearby Madaripur, where protesters blocked highways while expressing support for Hasina’s plan to return from India. The country’s leading...",
+    "quelle": "South China Morning Post",
+    "region": "Asien",
+    "ressort": "Panorama",
+    "lang": "en",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.scmp.com/news/world/africa/article/3378726/who-boss-again-visits-ebola-hit-drc-violence-hinders-response": {
+    "title": "WHO boss again visits Ebola-hit DRC as violence hinders response",
+    "summary": "The head of the World Health Organization arrived in the eastern Congolese city of Bunia on Saturday to push for a truce, as worsening insecurity hampers efforts to contain the country’s Ebola outbreak. Tedros Adhanom Ghebreyesus had urged the UN Security Council last week to secure truces lasting at least six months so health workers in the Democratic Republic of Congo (DRC) can safely reach affected communities. He called insecurity the biggest obstacle to containing the fastest-growing Ebola...",
+    "quelle": "South China Morning Post",
+    "region": "Asien",
+    "ressort": "Panorama",
+    "lang": "en",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.thehindu.com/news/international/romanian-president-blames-russia-for-drone-attacks-against-3-ships-in-black-sea/article71836070.ece": {
+    "title": "Romanian President blames Russia for drone attacks against 3 ships in Black Sea",
+    "summary": "The President’s remarks also came days after the Defense Ministry said a string of sabotage attempts allegedly coordinated by Russia had been foiled in recent months",
+    "quelle": "The Hindu International",
+    "region": "Indien",
+    "ressort": "Panorama",
+    "lang": "en",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.thehindu.com/news/international/un-extends-peacekeeping-mission-in-congo-for-year/article71836065.ece": {
+    "title": "UN extends peacekeeping mission in Congo for year",
+    "summary": "The resolution extending the mandate of the UN peacekeeping force sets a troop ceiling of 11,500 military personnel, 600 military observers and 1,713 international police",
+    "quelle": "The Hindu International",
+    "region": "Indien",
+    "ressort": "Panorama",
+    "lang": "en",
+    "ts": 1797709295.6557453,
+    "translated": true
+  },
+  "https://www.thehindu.com/news/international/fresh-clashes-in-bangladesh-leave-several-dead-injured-amid-hasina-planned-return/article71835170.ece": {
+    "title": "At least 5 killed, over 60 injured in fresh clashes in Bangladesh amid Hasina’s planned return",
+    "summary": "The developments come as Bangladesh faces growing political tensions over Hasina's possible return, with her banned party stepping up protests and the government tightening security across the country",
+    "quelle": "The Hindu International",
+    "region": "Indien",
+    "ressort": "Wissenschaft & Tech",
+    "lang": "en",
+    "ts": 1797709295.6557453,
     "translated": true
   }
 }

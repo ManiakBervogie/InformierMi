@@ -40,10 +40,13 @@ def load_data():
     archiv = json.load(open(ARCHIV_FILE, "r", encoding="utf-8")) if os.path.exists(ARCHIV_FILE) else {}
     now = time.time()
     archiv = {k: v for k, v in archiv.items() if now - v.get("ts", 0) < MAX_AGE}
+    en_domains = ("theguardian", "mercopress", "allafrica", "scmp", "thehindu")
     for q in cfg.get("quellen", []):
-        lang = q.get("sprache", "de")
+        p = feedparser.parse(q["url"])
+        f_lang = p.feed.get("language", "")[:2].lower()
+        lang = q.get("sprache") or (f_lang if f_lang else ("en" if any(d in q["url"] for d in en_domains) else "de"))
         reg = q.get("region", q.get("kategorie", q.get("gruppe", "Welt")))
-        for e in feedparser.parse(q["url"]).entries[:cfg.get("artikel_pro_quelle", 3)]:
+        for e in p.entries[:cfg.get("artikel_pro_quelle", 3)]:
             link = e.get("link", "").strip()
             if not link: continue
             if link not in archiv:

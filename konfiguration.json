@@ -26,27 +26,32 @@
     {
       "kategorie": "Europa & Westen",
       "name": "The Guardian World",
-      "url": "https://theguardian.com/world/rss"
+      "url": "https://theguardian.com/world/rss",
+      "sprache": "en"
     },
     {
       "kategorie": "Südamerika",
       "name": "MercoPress",
-      "url": "https://mercopress.com/rss"
+      "url": "https://mercopress.com/rss",
+      "sprache": "en"
     },
     {
       "kategorie": "Afrika",
       "name": "AllAfrica Top News",
-      "url": "https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf"
+      "url": "https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf",
+      "sprache": "en"
     },
     {
       "kategorie": "Asien",
       "name": "South China Morning Post",
-      "url": "https://scmp.com/rss/91/feed"
+      "url": "https://scmp.com/rss/91/feed",
+      "sprache": "en"
     },
     {
       "kategorie": "Indien",
       "name": "The Hindu International",
-      "url": "https://thehindu.com/news/international/feeder/default.rss"
+      "url": "https://thehindu.com/news/international/feeder/default.rss",
+      "sprache": "en"
     }
   ],
   "zeitplan": [
